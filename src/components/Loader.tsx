@@ -1,6 +1,6 @@
 import { loadModel } from '../lib/models';
 import { useEffect, useRef } from 'react';
-import { gsap, lockScroll, prefersReduced } from '../lib/motion';
+import { closeRevealGate, gsap, lockScroll, openRevealGate, prefersReduced } from '../lib/motion';
 
 /** O que precisa estar pronto antes de abrir. */
 function preloadTasks(): Promise<unknown>[] {
@@ -33,15 +33,24 @@ const LETTERS = ['V', 'I', 'T', 'U'];
  * Abertura: as letras do nome entram girando como peças, enquanto o site
  * carrega por trás. Quando tudo está pronto, elas tombam e a cortina abre.
  */
-export function Loader({ onDone }: { onDone: () => void }) {
+/**
+ * onDone: tudo carregado; a página monta as animações por trás das peças.
+ * onGone: a cortina terminou de abrir e o loader pode sair.
+ */
+export function Loader({ onDone, onGone }: { onDone: () => void; onGone: () => void }) {
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const tasks = preloadTasks();
     if (prefersReduced()) {
-      Promise.allSettled(tasks).finally(onDone);
+      Promise.allSettled(tasks).finally(() => {
+        onDone();
+        onGone();
+      });
       return;
     }
+    // as entradas da página esperam a cortina abrir
+    closeRevealGate();
     const el = root.current!;
     lockScroll(true);
     // na mesma sessão a abertura é mais curta
@@ -84,25 +93,29 @@ export function Loader({ onDone }: { onDone: () => void }) {
     let alive = true;
     Promise.all([Promise.allSettled(tasks), minWait]).then(() => {
       if (!alive) return;
+      // monta a página (ScrollTriggers, 3D, textos) enquanto as peças ainda estão
+      // na tela; o trabalho pesado fica aqui e não no meio da cortina abrindo
+      onDone();
+      return new Promise((r) => setTimeout(r, 350)).then(() => {
+      if (!alive) return;
       intro.kill();
       gsap
         .timeline()
         .to(tiles, { rotate: 0, duration: 0.3, ease: 'power2.out' })
         .to(tiles, { rotateX: 90, opacity: 0, duration: 0.45, ease: 'power3.in', stagger: 0.06 })
         .to(bar, { opacity: 0, duration: 0.3 }, '<')
-        .to(el.querySelector('.loader__half--top'), { yPercent: -100, duration: 0.9, ease: 'expo.inOut' })
-        .to(el.querySelector('.loader__half--bottom'), { yPercent: 100, duration: 0.9, ease: 'expo.inOut' }, '<')
-        .add(() => {
-          lockScroll(false);
-          onDone();
-        }, '-=0.6')
-        .set(el, { display: 'none' });
+        .add(openRevealGate)
+        .to(el.querySelector('.loader__half--top'), { yPercent: -100, duration: 1.2, ease: 'expo.inOut' }, '<')
+        .to(el.querySelector('.loader__half--bottom'), { yPercent: 100, duration: 1.2, ease: 'expo.inOut' }, '<')
+        .add(() => lockScroll(false), '-=0.5')
+        .add(onGone);
+      });
     });
     return () => {
       alive = false;
       intro.kill();
     };
-  }, [onDone]);
+  }, [onDone, onGone]);
 
   return (
     <div className="loader" ref={root} role="status" aria-label="Carregando">

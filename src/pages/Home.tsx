@@ -3,7 +3,7 @@ import { process, projects, services } from '../data/projects';
 import { ProjectStack } from '../components/Scenes';
 import { Clock, Keyed, Scramble, SplitTitle, Words } from '../components/ui';
 import { Link } from '../lib/router';
-import { gsap, prefersReduced } from '../lib/motion';
+import { gsap, prefersReduced, whenRevealed } from '../lib/motion';
 import { useReveals } from '../lib/useReveals';
 
 const HeroCloud = lazy(() => import('../components/HeroCloud'));
@@ -53,10 +53,12 @@ function Hero({ ready }: { ready: boolean }) {
   useEffect(() => {
     if (!ready || prefersReduced()) return;
     const ctx = gsap.context(() => {
-      gsap.fromTo(
-        '.hero__fade',
-        { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, duration: 1, ease: 'expo.out', stagger: 0.08, delay: 0.5 },
+      whenRevealed().then(() =>
+        gsap.fromTo(
+          '.hero__fade',
+          { opacity: 0, y: 24 },
+          { opacity: 1, y: 0, duration: 1.4, ease: 'expo.out', stagger: 0.12, delay: 0.7 },
+        ),
       );
       // no computador a hero fica presa enquanto os cartazes viram um anel
       const pin = window.innerWidth >= 900;

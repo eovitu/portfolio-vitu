@@ -70,7 +70,9 @@ function Routes({ ready }: { ready: boolean }) {
 
 export function App() {
   const [ready, setReady] = useState(false);
+  const [loading, setLoading] = useState(true);
   const done = useCallback(() => setReady(true), []);
+  const gone = useCallback(() => setLoading(false), []);
 
   useEffect(() => {
     startSmoothScroll();
@@ -81,7 +83,7 @@ export function App() {
       <a className="skip" href="#conteudo">
         Pular para o conteúdo
       </a>
-      {!ready && <Loader onDone={done} />}
+      {loading && <Loader onDone={done} onGone={gone} />}
       <Cursor />
       <Nav />
       <Routes ready={ready} />

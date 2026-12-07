@@ -14,7 +14,7 @@ import {
 } from 'three';
 import { projects, type Project } from '../data/projects';
 import { useRouter } from '../lib/router';
-import { ScrollTrigger } from '../lib/motion';
+import { ScrollTrigger, whenRevealed } from '../lib/motion';
 
 const CW = 520;
 const CH = 680;
@@ -87,7 +87,14 @@ export default function HeroCloud({ ready = true }: { ready?: boolean }) {
   // instante em que a abertura terminou; os cartazes entram voando a partir daí
   const introAt = useRef<number | null>(null);
   useEffect(() => {
-    if (ready && introAt.current === null) introAt.current = performance.now();
+    if (!ready) return;
+    let alive = true;
+    whenRevealed().then(() => {
+      if (alive && introAt.current === null) introAt.current = performance.now();
+    });
+    return () => {
+      alive = false;
+    };
   }, [ready]);
   const { navigate } = useRouter();
 
@@ -264,9 +271,9 @@ export default function HeroCloud({ ready = true }: { ready?: boolean }) {
         );
         const base = mobile ? 0.6 : i >= projects.length ? 0.6 : 0.82;
         // entrada: cada cartaz vem do fundo, um depois do outro
-        const since = introAt.current === null ? -1 : performance.now() - introAt.current - i * 60;
-        const k = reduce ? 1 : Math.min(1, Math.max(0, since / 1300));
-        const e = 1 - Math.pow(2, -10 * k);
+        const since = introAt.current === null ? -1 : performance.now() - introAt.current - 200 - i * 90;
+        const k = reduce ? 1 : Math.min(1, Math.max(0, since / 1900));
+        const e = 1 - Math.pow(1 - k, 4);
         c.mesh.position.z -= (1 - e) * 16;
         c.mesh.rotation.z += (1 - e) * (i % 2 ? 0.9 : -0.9);
         c.mesh.visible = k > 0;

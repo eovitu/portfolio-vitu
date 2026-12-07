@@ -123,7 +123,7 @@ export function SplitTitle({ text, delay = 0, play = true }: { text: string; del
     whenRevealed().then(() => {
       if (!alive || played.current) return;
       played.current = true;
-      gsap.to(chars, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: 0.035, delay: delay + 0.15 });
+      gsap.to(chars, { yPercent: 0, duration: 1.4, ease: 'power4.out', stagger: 0.07, delay: delay + 0.35 });
     });
     return () => {
       alive = false;
