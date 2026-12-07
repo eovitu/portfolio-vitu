@@ -20,7 +20,7 @@ const CW = 520;
 const CH = 680;
 
 /** Cartaz de um projeto: número, nome grande, categoria e ano. Desenhado em canvas. */
-function poster(p: Project, i: number) {
+function poster(p: Project, i: number, accent = false) {
   const c = document.createElement('canvas');
   c.width = CW;
   c.height = CH;
@@ -28,9 +28,9 @@ function poster(p: Project, i: number) {
   const r = 26;
   ctx.beginPath();
   ctx.roundRect(0, 0, CW, CH, r);
-  ctx.fillStyle = p.color;
+  ctx.fillStyle = accent ? '#2f4bff' : p.color;
   ctx.fill();
-  ctx.fillStyle = p.ink;
+  ctx.fillStyle = accent ? '#ffffff' : p.ink;
   ctx.font = '500 26px "JetBrains Mono", monospace';
   ctx.fillText(String(i + 1).padStart(2, '0'), 34, 58);
   ctx.textAlign = 'right';
@@ -110,6 +110,8 @@ export default function HeroCloud() {
     const list = mobile ? projects : [...projects, ...projects];
     const geo = new PlaneGeometry(1.3, 1.7);
     const textures = projects.map((p, i) => poster(p, i));
+    // versão azul do cartaz, para quando o mouse está em cima
+    const accents = projects.map((p, i) => poster(p, i, true));
     const backMat = new MeshBasicMaterial({ color: '#2a2a2a' });
     const cards: Card[] = list.map((p, i) => {
       const idx = i % projects.length;
@@ -219,6 +221,8 @@ export default function HeroCloud() {
         hit = cards.find((c) => c.mesh === found?.object) ?? null;
       }
       if (hit !== hovered) {
+        if (hovered) (hovered.mesh.material as MeshBasicMaterial).map = textures[cards.indexOf(hovered) % projects.length];
+        if (hit) (hit.mesh.material as MeshBasicMaterial).map = accents[cards.indexOf(hit) % projects.length];
         hovered = hit;
         section.style.cursor = hit ? 'pointer' : '';
         section.classList.toggle('is-card', !!hit);
@@ -262,9 +266,10 @@ export default function HeroCloud() {
     // espera as fontes para o texto dos cartazes sair certo
     document.fonts.ready.then(() => {
       textures.forEach((tx, i) => {
-        const fresh = poster(projects[i], i);
-        tx.image = fresh.image;
+        tx.image = poster(projects[i], i).image;
         tx.needsUpdate = true;
+        accents[i].image = poster(projects[i], i, true).image;
+        accents[i].needsUpdate = true;
       });
     });
     loop();
@@ -280,7 +285,7 @@ export default function HeroCloud() {
       section.style.cursor = '';
       geo.dispose();
       backMat.dispose();
-      textures.forEach((tx) => tx.dispose());
+      [...textures, ...accents].forEach((tx) => tx.dispose());
       cards.forEach((c) => (c.mesh.material as MeshBasicMaterial).dispose());
       renderer.dispose();
       renderer.domElement.remove();
