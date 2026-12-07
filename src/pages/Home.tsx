@@ -60,10 +60,9 @@ function Hero({ ready }: { ready: boolean }) {
       );
       // no computador a hero fica presa enquanto os cartazes viram um anel
       const pin = window.innerWidth >= 900;
-      gsap.to('.hero__title, .hero__fade', {
-        yPercent: pin ? -40 : 30,
-        opacity: pin ? 0 : 1,
-        ease: 'none',
+      // a saída usa yPercent e a variável --out (filtro de opacidade), para não
+      // brigar com a entrada, que anima y e opacity nos mesmos elementos
+      const tl = gsap.timeline({
         scrollTrigger: {
           trigger: root.current,
           start: 'top top',
@@ -72,6 +71,8 @@ function Hero({ ready }: { ready: boolean }) {
           pin,
         },
       });
+      tl.to('.hero__title, .hero__fade', { yPercent: pin ? -40 : 30, ease: 'none' }, 0);
+      if (pin) tl.fromTo(root.current, { '--out': 0 }, { '--out': 1, ease: 'none' }, 0);
     }, root);
     return () => ctx.revert();
   }, [ready]);
@@ -79,7 +80,7 @@ function Hero({ ready }: { ready: boolean }) {
   return (
     <section className="scene hero" ref={root} data-scene="Início">
       <Suspense fallback={<div className="hero__canvas hero__canvas--fallback" />}>
-        <HeroCloud />
+        <HeroCloud ready={ready} />
       </Suspense>
       <p className="hero__lead hero__fade">
         Victor Hugo Araujo.

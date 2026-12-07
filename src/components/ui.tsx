@@ -112,7 +112,8 @@ export function SplitTitle({ text, delay = 0, play = true }: { text: string; del
       gsap.set(chars, { yPercent: 0 });
       return;
     }
-    if (!played.current) gsap.set(chars, { yPercent: 110 });
+    // 130%: a máscara tem folga em cima, com 110% a ponta da letra ficava aparecendo
+    if (!played.current) gsap.set(chars, { yPercent: 130 });
   }, []);
 
   useEffect(() => {

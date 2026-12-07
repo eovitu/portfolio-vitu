@@ -82,8 +82,13 @@ interface Card {
  * A hero da home: os projetos de verdade flutuando como cartazes em 3D.
  * O mouse empurra os cartazes; ao rolar, eles se juntam num anel que gira.
  */
-export default function HeroCloud() {
+export default function HeroCloud({ ready = true }: { ready?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
+  // instante em que a abertura terminou; os cartazes entram voando a partir daí
+  const introAt = useRef<number | null>(null);
+  useEffect(() => {
+    if (ready && introAt.current === null) introAt.current = performance.now();
+  }, [ready]);
   const { navigate } = useRouter();
 
   useEffect(() => {
@@ -258,6 +263,13 @@ export default function HeroCloud() {
           c.cloudRot.z * (1 - c.hover) * (1 - ease),
         );
         const base = mobile ? 0.6 : i >= projects.length ? 0.6 : 0.82;
+        // entrada: cada cartaz vem do fundo, um depois do outro
+        const since = introAt.current === null ? -1 : performance.now() - introAt.current - i * 60;
+        const k = reduce ? 1 : Math.min(1, Math.max(0, since / 1300));
+        const e = 1 - Math.pow(2, -10 * k);
+        c.mesh.position.z -= (1 - e) * 16;
+        c.mesh.rotation.z += (1 - e) * (i % 2 ? 0.9 : -0.9);
+        c.mesh.visible = k > 0;
         c.mesh.scale.setScalar(base * (1 + c.hover * 0.12));
       });
 

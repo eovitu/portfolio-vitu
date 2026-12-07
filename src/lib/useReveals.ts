@@ -41,7 +41,7 @@ export function useReveals(root: RefObject<HTMLElement>, ready = true) {
         if (kind === 'line') {
           gsap.fromTo(
             n.querySelectorAll('.line > span'),
-            { yPercent: 110 },
+            { yPercent: 130 },
             {
               yPercent: 0,
               duration: 1.1,

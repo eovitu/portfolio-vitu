@@ -1342,3 +1342,9 @@ button:hover > * > .roll .roll__track {
 @media (prefers-reduced-motion: reduce) {
   .cover [class^='a-'] { animation: none; }
 }
+
+.hero__title,
+.hero__fade { filter: opacity(calc(1 - var(--out, 0))); }
+@media (prefers-reduced-motion: no-preference) {
+  .hero__fade { opacity: 0; }
+}
