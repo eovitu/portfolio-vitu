@@ -3,7 +3,6 @@ import type { Project } from '../data/projects';
 import { gsap, prefersReduced } from '../lib/motion';
 import { Link, useRouter } from '../lib/router';
 import { Cover } from './Cover';
-import { Roll } from './ui';
 
 /**
  * Marcador fixo no canto: diz em qual tela da página você está.
@@ -94,7 +93,7 @@ export function ProjectStack({ projects }: { projects: Project[] }) {
             <div className="stack__text">
               <span className="stack__n">{String(i + 1).padStart(2, '0')}</span>
               <h2 className="stack__name">
-                <Roll>{p.name}</Roll>
+                {p.name}
               </h2>
               <p className="stack__tag">{p.tagline}</p>
               <span className="stack__meta">

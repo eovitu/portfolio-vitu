@@ -74,7 +74,7 @@ export function RouterProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const navigate = useCallback(
-    (to: string, text = 'Carregando', color = '#FF4A1C') => {
+    (to: string, text = 'Carregando', color = '#ededeb') => {
       if (to === window.location.pathname) {
         window.dispatchEvent(new CustomEvent('route:top'));
         return;
@@ -85,7 +85,7 @@ export function RouterProvider({ children }: { children: ReactNode }) {
   );
 
   useEffect(() => {
-    const onPop = () => run(window.location.pathname, 'Voltando', '#EFE8DC', false);
+    const onPop = () => run(window.location.pathname, 'Voltando', '#1c1c1c', false);
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, [run]);

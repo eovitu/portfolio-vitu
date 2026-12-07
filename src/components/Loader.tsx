@@ -1,9 +1,8 @@
 import { loadModel } from '../lib/models';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { gsap, lockScroll, prefersReduced } from '../lib/motion';
-import { award } from '../lib/xp';
 
-/** O que precisa estar pronto antes de abrir. Cada item conta na porcentagem. */
+/** O que precisa estar pronto antes de abrir. */
 function preloadTasks(): Promise<unknown>[] {
   const img = (src: string) =>
     new Promise<void>((resolve) => {
@@ -15,215 +14,103 @@ function preloadTasks(): Promise<unknown>[] {
     document.fonts.ready,
     document.fonts.load('700 100px "Inter Tight Variable"'),
     document.fonts.load('italic 100px "Instrument Serif"'),
-    import('./HeroCanvas'),
-    import('./World3D'),
+    document.fonts.load('500 26px "JetBrains Mono"'),
+    import('./HeroCloud'),
+    import('./ScrollBall'),
     loadModel('/models/token.glb').catch(() => {}),
     img('/victor-2010-720.webp'),
   ];
 }
 
-const MIN_MS = 1200;
+const LETTERS = ['V', 'I', 'T', 'U'];
 
-function seenGate() {
-  try {
-    return localStorage.getItem('vitu:gate') === '1';
-  } catch {
-    return false;
-  }
-}
-
-/** Número com dígitos que rolam, como um odômetro. */
-function Odometer({ value }: { value: number }) {
-  const digits = String(Math.min(99, value)).padStart(2, '0').split('');
-  return (
-    <span className="odo" aria-hidden="true">
-      {digits.map((d, i) => (
-        <span className="odo__col" key={i}>
-          <span className="odo__strip" style={{ transform: `translateY(${-Number(d) * 10}%)` }}>
-            {Array.from({ length: 10 }, (_, n) => (
-              <span key={n}>{n}</span>
-            ))}
-          </span>
-        </span>
-      ))}
-    </span>
-  );
-}
-
+/**
+ * Abertura: as letras do nome entram girando como peças, enquanto o site
+ * carrega por trás. Quando tudo está pronto, elas tombam e a cortina abre.
+ */
 export function Loader({ onDone }: { onDone: () => void }) {
   const root = useRef<HTMLDivElement>(null);
-  const ring = useRef<SVGCircleElement>(null);
-  const [count, setCount] = useState(0);
-  const [phase, setPhase] = useState<'loading' | 'gate'>('loading');
-  const finished = useRef(false);
 
-  // 1. carregamento real
   useEffect(() => {
+    const tasks = preloadTasks();
     if (prefersReduced()) {
-      Promise.all(preloadTasks()).finally(onDone);
+      Promise.allSettled(tasks).finally(onDone);
       return;
     }
+    const el = root.current!;
     lockScroll(true);
-    const shown = { v: 0 };
-    let target = 0;
-    const started = performance.now();
-    let last = started;
-    const tasks = preloadTasks();
+    // na mesma sessão a abertura é mais curta
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem('vitu:open') === '1';
+      sessionStorage.setItem('vitu:open', '1');
+    } catch {
+      /* modo privado */
+    }
+
+    const tiles = el.querySelectorAll('.tile');
+    const bar = el.querySelector('.loader__bar');
     let done = 0;
     tasks.forEach((t) =>
       t.finally(() => {
         done += 1;
-        target = (done / tasks.length) * 100;
+        gsap.to(bar, { scaleX: done / tasks.length, duration: 0.4, ease: 'power2.out' });
       }),
     );
-    const tick = () => {
-      const now = performance.now();
-      const dt = Math.min(0.5, (now - last) / 1000);
-      last = now;
-      const cap = Math.min(target, ((now - started) / MIN_MS) * 100);
-      shown.v += (cap - shown.v) * (1 - Math.exp(-dt * 8));
-      if (cap - shown.v < 0.4) shown.v = cap;
-      setCount(Math.round(shown.v));
-      if (shown.v >= 100 && !finished.current) {
-        finished.current = true;
-        gsap.ticker.remove(tick);
-        if (seenGate()) {
-          // visita de volta: sem gate nem flash, só some
-          gsap.to(root.current, {
-            opacity: 0,
-            duration: 0.5,
-            ease: 'power2.out',
-            onStart: () => {
-              lockScroll(false);
-              onDone();
-            },
-            onComplete: () => {
-              if (root.current) root.current.style.display = 'none';
-            },
-          });
-        } else setPhase('gate');
-      }
-    };
-    gsap.ticker.add(tick);
-    return () => {
-      gsap.ticker.remove(tick);
-    };
-  }, [onDone]);
 
-  // 2. desafio: desenhar um círculo (arrastando ou rolando) para entrar
-  useEffect(() => {
-    if (phase !== 'gate') return;
-    const el = root.current!;
-    const circle = ring.current!;
-    let progress = 0;
-    let lastAngle: number | null = null;
-    let exiting = false;
+    // entrada das peças e um balanço leve enquanto espera
+    const intro = gsap.timeline();
+    intro
+      .fromTo(
+        tiles,
+        { rotate: -90, scale: 0, opacity: 0 },
+        {
+          rotate: (i) => (i % 2 ? 8 : -8),
+          scale: 1,
+          opacity: 1,
+          duration: seen ? 0.5 : 0.9,
+          ease: 'back.out(1.8)',
+          stagger: seen ? 0.05 : 0.11,
+        },
+      )
+      .to(tiles, { rotate: (i) => (i % 2 ? -8 : 8), duration: 0.9, ease: 'sine.inOut', repeat: -1, yoyo: true });
 
-    const paint = () => {
-      circle.style.strokeDashoffset = String(1 - progress);
-      el.style.setProperty('--gate', String(progress));
-    };
-    const enter = () => {
-      if (exiting) return;
-      exiting = true;
-      award('gate', 50);
-      try {
-        localStorage.setItem('vitu:gate', '1');
-      } catch {
-        /* modo privado */
-      }
-      progress = 1;
-      paint();
+    const minWait = new Promise((r) => setTimeout(r, seen ? 700 : 1500));
+    let alive = true;
+    Promise.all([Promise.allSettled(tasks), minWait]).then(() => {
+      if (!alive) return;
+      intro.kill();
       gsap
         .timeline()
-        .to(el.querySelector('.gate'), { scale: 1.15, opacity: 0, duration: 0.6, ease: 'expo.in' })
-        .to(el.querySelector('.loader__flash'), { opacity: 1, duration: 0.25 }, '-=0.2')
-        .to(el.querySelector('.loader__half--top'), { yPercent: -100, duration: 1, ease: 'expo.inOut' })
-        .to(el.querySelector('.loader__half--bottom'), { yPercent: 100, duration: 1, ease: 'expo.inOut' }, '<')
-        .to(el.querySelector('.loader__flash'), { opacity: 0, duration: 0.8 }, '<')
+        .to(tiles, { rotate: 0, duration: 0.3, ease: 'power2.out' })
+        .to(tiles, { rotateX: 90, opacity: 0, duration: 0.45, ease: 'power3.in', stagger: 0.06 })
+        .to(bar, { opacity: 0, duration: 0.3 }, '<')
+        .to(el.querySelector('.loader__half--top'), { yPercent: -100, duration: 0.9, ease: 'expo.inOut' })
+        .to(el.querySelector('.loader__half--bottom'), { yPercent: 100, duration: 0.9, ease: 'expo.inOut' }, '<')
         .add(() => {
           lockScroll(false);
           onDone();
-        }, '-=0.7')
+        }, '-=0.6')
         .set(el, { display: 'none' });
-    };
-    const add = (d: number) => {
-      progress = Math.min(1, Math.max(0, progress + d));
-      paint();
-      if (progress >= 1) enter();
-    };
-
-    const center = () => {
-      const r = circle.getBoundingClientRect();
-      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-    };
-    const move = (e: PointerEvent) => {
-      if (!(e.buttons & 1) && e.pointerType === 'mouse') {
-        lastAngle = null;
-        return;
-      }
-      const c = center();
-      const a = Math.atan2(e.clientY - c.y, e.clientX - c.x);
-      if (lastAngle !== null) {
-        let d = a - lastAngle;
-        if (d > Math.PI) d -= Math.PI * 2;
-        if (d < -Math.PI) d += Math.PI * 2;
-        add(Math.abs(d) / (Math.PI * 2));
-      }
-      lastAngle = a;
-    };
-    const up = () => (lastAngle = null);
-    const wheel = (e: WheelEvent) => add(Math.abs(e.deltaY) / 2400);
-    const key = (e: KeyboardEvent) => e.key === 'Enter' && enter();
-
-    // se a pessoa largar no meio, o traço volta devagar
-    const decay = () => {
-      if (!exiting && lastAngle === null && progress > 0 && progress < 1) {
-        progress = Math.max(0, progress - 0.004);
-        paint();
-      }
-    };
-    gsap.ticker.add(decay);
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
-    window.addEventListener('wheel', wheel, { passive: true });
-    window.addEventListener('keydown', key);
-    gsap.fromTo(el.querySelector('.gate'), { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.9, ease: 'expo.out' });
-    paint();
-    (el.querySelector('.gate__skip') as HTMLButtonElement | null)?.addEventListener('click', enter);
-
+    });
     return () => {
-      gsap.ticker.remove(decay);
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-      window.removeEventListener('wheel', wheel);
-      window.removeEventListener('keydown', key);
+      alive = false;
+      intro.kill();
     };
-  }, [phase, onDone]);
+  }, [onDone]);
 
   return (
-    <div className={`loader loader--${phase}`} ref={root} role="status" aria-label={phase === 'loading' ? `Carregando, ${count}%` : 'Desenhe um círculo para entrar'}>
+    <div className="loader" ref={root} role="status" aria-label="Carregando">
       <div className="loader__half loader__half--top" />
       <div className="loader__half loader__half--bottom" />
-      <div className="loader__glow" />
-
-      {phase === 'loading' ? (
-        <div className="loader__count">
-          <Odometer value={count} />
-        </div>
-      ) : (
-        <div className="gate">
-          <svg className="gate__ring" viewBox="0 0 200 200" aria-hidden="true">
-            <circle className="gate__guide" cx="100" cy="100" r="80" />
-            <circle ref={ring} className="gate__draw" cx="100" cy="100" r="80" pathLength={1} transform="rotate(-90 100 100)" />
-            <circle className="gate__dot" cx="100" cy="20" r="4" />
-          </svg>
-          <span className="gate__label">Desenhe um círculo</span>
-          <span className="gate__hint">Arraste em volta ou role a página</span>
-          <button className="gate__skip">Entrar direto</button>
-        </div>
-      )}
-      <div className="loader__flash" />
+      <div className="loader__tiles" aria-hidden="true">
+        {LETTERS.map((l, i) => (
+          <span key={l} className={`tile${i % 2 ? ' tile--dark' : ''}`}>
+            {l}
+          </span>
+        ))}
+      </div>
+      <span className="loader__bar" aria-hidden="true" />
     </div>
   );
 }

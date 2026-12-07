@@ -4,7 +4,7 @@ import { writeFileSync } from 'node:fs';
 import { projects } from '../src/data/projects.ts';
 
 const items = [
-  { slug: 'home', name: 'Vitu', color: '#0A0908', ink: '#EFE8DC', face: '#FF4A1C', tagline: 'Desenvolvedor back-end em São Paulo. Java, Spring Boot, PostgreSQL e React Native.' },
+  { slug: 'home', name: 'Vitu', color: '#0B0B0B', ink: '#EDEDEB', face: '#EDEDEB', tagline: 'Desenvolvedor back-end em São Paulo. Java, Spring Boot, PostgreSQL e React Native.' },
   ...projects.map(({ slug, name, color, ink, tagline }) => ({ slug, name, color, ink, tagline })),
 ];
 writeFileSync(new URL('../blender/og.json', import.meta.url), JSON.stringify(items, null, 2));

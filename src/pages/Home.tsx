@@ -1,12 +1,12 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { process, projects, services } from '../data/projects';
 import { ProjectStack } from '../components/Scenes';
-import { Clock, Roll, SplitTitle, Words } from '../components/ui';
+import { Clock, Scramble, SplitTitle, Words } from '../components/ui';
 import { Link } from '../lib/router';
 import { gsap, prefersReduced } from '../lib/motion';
 import { useReveals } from '../lib/useReveals';
 
-const HeroCanvas = lazy(() => import('../components/HeroCanvas'));
+const HeroCloud = lazy(() => import('../components/HeroCloud'));
 
 export function Home({ ready }: { ready: boolean }) {
   const root = useRef<HTMLDivElement>(null);
@@ -39,7 +39,7 @@ export function Home({ ready }: { ready: boolean }) {
           ))}
         </ol>
         <Link to="/trabalhos" label="Trabalhos" className="text-link">
-          <Roll>Ver todos os projetos</Roll> →
+          <Scramble>Ver todos os projetos</Scramble> →
         </Link>
       </section>
     </div>
@@ -56,10 +56,19 @@ function Hero({ ready }: { ready: boolean }) {
         { opacity: 0, y: 20 },
         { opacity: 1, y: 0, duration: 1, ease: 'expo.out', stagger: 0.08, delay: 0.5 },
       );
-      gsap.to('.hero__title', {
-        yPercent: 30,
+      // no computador a hero fica presa enquanto os cartazes viram um anel
+      const pin = window.innerWidth >= 900;
+      gsap.to('.hero__title, .hero__fade', {
+        yPercent: pin ? -40 : 30,
+        opacity: pin ? 0 : 1,
         ease: 'none',
-        scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true },
+        scrollTrigger: {
+          trigger: root.current,
+          start: 'top top',
+          end: pin ? '+=100%' : 'bottom top',
+          scrub: true,
+          pin,
+        },
       });
     }, root);
     return () => ctx.revert();
@@ -68,7 +77,7 @@ function Hero({ ready }: { ready: boolean }) {
   return (
     <section className="scene hero" ref={root} data-scene="Início">
       <Suspense fallback={<div className="hero__canvas hero__canvas--fallback" />}>
-        <HeroCanvas />
+        <HeroCloud />
       </Suspense>
       <p className="hero__lead hero__fade">
         Victor Hugo Araujo.

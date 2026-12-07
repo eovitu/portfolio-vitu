@@ -7,7 +7,6 @@ import { Loader } from './components/Loader';
 import { Cursor } from './components/Cursor';
 import { Nav } from './components/Nav';
 import { Footer } from './components/Footer';
-const World3D = lazy(() => import('./components/World3D'));
 
 const ScrollBall = lazy(() => import('./components/ScrollBall'));
 import { Home } from './pages/Home';
@@ -69,13 +68,6 @@ function Routes({ ready }: { ready: boolean }) {
   );
 }
 
-function HomeWorld() {
-  const { path } = useRouter();
-  // no celular as fichas giratórias ficam por cima do título e pesam no scroll
-  const [wide] = useState(() => window.matchMedia('(min-width: 768px)').matches);
-  return path === '/' && wide ? <World3D /> : null;
-}
-
 export function App() {
   const [ready, setReady] = useState(false);
   const done = useCallback(() => setReady(true), []);
@@ -94,10 +86,6 @@ export function App() {
       <Nav />
       <Routes ready={ready} />
       <Footer />
-      {/* montados já no carregamento: o trabalho pesado acontece atrás do loader */}
-      <Suspense fallback={null}>
-        <HomeWorld />
-      </Suspense>
       <Suspense fallback={null}>
         <ScrollBall />
       </Suspense>

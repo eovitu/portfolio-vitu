@@ -1,10 +1,10 @@
 /* ============ Tokens ============ */
 :root {
-  --ink: #0a0908;
-  --ink-2: #151311;
-  --bone: #efe8dc;
-  --muted: #8a8378;
-  --signal: #ff4a1c;
+  --ink: #0b0b0b;
+  --ink-2: #161616;
+  --bone: #ededeb;
+  --muted: #8b8b88;
+  --signal: #ffffff;
   --sans: 'Inter Tight Variable', 'Inter Tight', system-ui, sans-serif;
   --serif: 'Instrument Serif', Georgia, serif;
   --mono: 'JetBrains Mono', ui-monospace, monospace;
@@ -253,7 +253,7 @@ ul {
 }
 .ball--flat {
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ffb59e, var(--signal) 45%, #7a1a04);
+  background: radial-gradient(circle at 35% 30%, #fff, #9a9a96 45%, #1a1a1a);
 }
 @media (pointer: coarse) {
   .ball-rail {
@@ -400,7 +400,7 @@ button:hover > * > .roll .roll__track {
 .chip {
   padding: 10px 18px;
   border-radius: 999px;
-  background: rgba(239, 232, 220, 0.08);
+  background: rgba(237, 237, 235, 0.08);
   transition: background 0.3s, color 0.3s;
 }
 .chip.is-on,
@@ -502,7 +502,7 @@ button:hover > * > .roll .roll__track {
 }
 .hero__canvas--fallback {
   background:
-    radial-gradient(60% 50% at 70% 30%, rgba(255, 74, 28, 0.55), transparent 70%),
+    radial-gradient(60% 50% at 70% 30%, rgba(255, 255, 255, 0.55), transparent 70%),
     var(--ink);
 }
 .hero__lead {
@@ -1163,8 +1163,8 @@ button:hover > * > .roll .roll__track {
 
 /* ============ Vidro, HUD e dock ============ */
 .glass {
-  background: rgba(21, 19, 17, 0.62);
-  border: 1px solid rgba(239, 232, 220, 0.14);
+  background: rgba(20, 20, 20, 0.62);
+  border: 1px solid rgba(237, 237, 235, 0.14);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 30px rgba(0, 0, 0, 0.25);
   backdrop-filter: blur(14px) saturate(1.4);
   -webkit-backdrop-filter: blur(14px) saturate(1.4);
@@ -1185,7 +1185,7 @@ button:hover > * > .roll .roll__track {
 }
 .hud > * { pointer-events: auto; }
 .hud__left { display: flex; align-items: center; gap: 14px; }
-.hud__logo { font-weight: 700; font-size: 20px; letter-spacing: -0.04em; color: var(--bone); padding: 10px 16px; border-radius: 999px; background: rgba(21, 19, 17, 0.62); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.hud__logo { font-weight: 700; font-size: 20px; letter-spacing: -0.04em; color: var(--bone); padding: 10px 16px; border-radius: 999px; background: rgba(20, 20, 20, 0.62); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 .hud__logo sup { font-size: 0.45em; }
 .hud__sound {
   width: 42px; height: 42px; border-radius: 50%;
@@ -1228,7 +1228,7 @@ button:hover > * > .roll .roll__track {
 .dock__cta {
   height: 56px; padding: 0 30px; border-radius: 999px; display: inline-flex; align-items: center;
   background: var(--signal); color: var(--ink); font-weight: 600; font-size: 16px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 30px rgba(255, 74, 28, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 30px rgba(255, 255, 255, 0.3);
 }
 .dock__burger { position: relative; width: 18px; height: 8px; }
 .dock__burger::before, .dock__burger::after {
@@ -1240,27 +1240,35 @@ button:hover > * > .roll .roll__track {
 .is-open .dock__burger::before { top: 3px; transform: rotate(45deg); }
 .is-open .dock__burger::after { top: 3px; transform: rotate(-45deg); }
 
-/* ============ Loader: odômetro e gate ============ */
-.loader__glow {
-  position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(circle at 50% 50%, rgba(255, 74, 28, calc(0.08 + var(--gate, 0) * 0.35)), transparent 55%);
+/* ============ Loader: peças V I T U ============ */
+.loader__tiles { position: relative; display: flex; gap: clamp(6px, 1vw, 14px); perspective: 800px; }
+.tile {
+  display: grid; place-items: center;
+  width: clamp(64px, 11vw, 150px); aspect-ratio: 1;
+  background: var(--bone); color: var(--ink);
+  font-weight: 700; font-size: clamp(44px, 8vw, 110px); letter-spacing: -0.06em; line-height: 1;
+  border-radius: clamp(8px, 1vw, 14px);
 }
-.loader__flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
-.odo { display: inline-flex; }
-.odo__col { display: inline-block; height: 1.1em; overflow: hidden; line-height: 1.1; }
-.odo__strip { display: flex; flex-direction: column; transition: transform 0.5s var(--ease); }
-.odo__strip span { height: 1.1em; }
-.gate { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
-.gate__ring { width: min(46vmin, 320px); overflow: visible; touch-action: none; }
-.gate__guide { fill: none; stroke: rgba(239, 232, 220, 0.18); stroke-width: 1; stroke-dasharray: 2 6; }
-.gate__draw { fill: none; stroke: var(--signal); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
-.gate__dot { fill: var(--bone); animation: pulse 1.4s ease-in-out infinite; }
-@keyframes pulse { 50% { opacity: 0.3; } }
-.gate__label { font-family: var(--serif); font-style: italic; font-size: clamp(32px, 5vw, 56px); line-height: 1; }
-.gate__hint { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.6; }
-.gate__skip { margin-top: 8px; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; opacity: 0.7; }
+.tile--dark { background: var(--ink); color: var(--bone); box-shadow: inset 0 0 0 1.5px var(--bone); }
+.loader__bar {
+  position: absolute; left: 50%; bottom: calc(var(--pad) + 10px);
+  width: min(240px, 50vw); height: 2px; margin-left: min(-120px, -25vw);
+  background: var(--bone); transform: scaleX(0); transform-origin: left;
+}
 
-/* ============ Protagonista 3D ============ */
+/* ============ Letras que embaralham ============ */
+.scramble { display: inline-block; white-space: nowrap; }
+.scramble [aria-hidden] { font-variant-numeric: tabular-nums; }
+
+/* ============ Nome do projeto que inverte ============ */
+.stack__name { position: relative; display: inline-block; }
+.stack__name::after {
+  content: ''; position: absolute; inset: 0.04em -0.12em 0; pointer-events: none;
+  background: #fff; mix-blend-mode: difference;
+  transform: scaleX(0); transform-origin: left; transition: transform 0.6s var(--ease);
+}
+.stack__inner:hover .stack__name::after { transform: scaleX(1); }
+
 .world { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
 .world canvas { width: 100%; height: 100%; display: block; }
 
@@ -1274,3 +1282,15 @@ button:hover > * > .roll .roll__track {
 }
 .dock.is-hidden { transform: translate(-50%, 140%); opacity: 0; pointer-events: none; }
 .dock--menu .dock__cta { background: var(--ink); color: var(--bone); box-shadow: none; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* o texto da hero fica sempre acima dos cartazes */
+.hero__lead,
+.hero__aside { z-index: 2; }
+.hero__title { position: relative; z-index: 2; pointer-events: none; }
+.hero__canvas { z-index: 0; }
+.hero.is-card .hero__title { opacity: 0.85; transition: opacity 0.4s; }

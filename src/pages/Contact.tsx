@@ -1,7 +1,7 @@
 import { lazy, Suspense, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { profile } from '../data/projects';
 import type { ClipboardHandle, Field, Note } from '../components/Clipboard3D';
-import { Magnetic, Roll, SplitTitle } from '../components/ui';
+import { Magnetic, Scramble, SplitTitle } from '../components/ui';
 import { useReveals } from '../lib/useReveals';
 
 const Clipboard3D = lazy(() => import('../components/Clipboard3D').then((m) => ({ default: m.Clipboard3D })));
@@ -66,7 +66,7 @@ export function Contact() {
             Escreve direto na prancheta. Quando enviar, a folha sai voando e o seu app de e-mail abre com tudo preenchido.
           </p>
           <a className="contact__mail" href={`mailto:${profile.email}`}>
-            <Roll>{profile.email}</Roll>
+            <Scramble>{profile.email}</Scramble>
           </a>
         </div>
 
@@ -95,12 +95,12 @@ export function Contact() {
             <span className="muted">Clique em De, E-mail ou Mensagem para escrever.</span>
             {sent ? (
               <button type="button" className="button" onClick={again}>
-                <Roll>Escrever outra</Roll>
+                <Scramble>Escrever outra</Scramble>
               </button>
             ) : (
               <Magnetic>
                 <button className="button" type="submit">
-                  <Roll>Enviar</Roll>
+                  <Scramble>Enviar</Scramble>
                 </button>
               </Magnetic>
             )}

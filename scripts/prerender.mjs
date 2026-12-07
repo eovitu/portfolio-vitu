@@ -62,7 +62,7 @@ for (const r of routes) {
   const head = [
     `<title>${esc(r.title)}</title>`,
     `<meta name="description" content="${esc(r.description)}" />`,
-    '<meta name="theme-color" content="#0a0908" />',
+    '<meta name="theme-color" content="#0b0b0b" />',
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="Vitu" />`,
     `<meta property="og:title" content="${esc(r.title)}" />`,

@@ -1,5 +1,5 @@
 import { Link } from '../lib/router';
-import { Roll, SplitTitle } from '../components/ui';
+import { Scramble, SplitTitle } from '../components/ui';
 
 export function NotFound() {
   return (
@@ -9,7 +9,7 @@ export function NotFound() {
       </h1>
       <p>Essa página não existe. Nem no cache.</p>
       <Link to="/" label="Início" className="text-link">
-        <Roll>Voltar para o início</Roll> →
+        <Scramble>Voltar para o início</Scramble> →
       </Link>
     </section>
   );

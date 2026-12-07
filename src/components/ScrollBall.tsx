@@ -20,9 +20,9 @@ function mark() {
   const c = document.createElement('canvas');
   c.width = c.height = 128;
   const ctx = c.getContext('2d')!;
-  ctx.fillStyle = '#ff4a1c';
+  ctx.fillStyle = '#ededeb';
   ctx.fillRect(0, 0, 128, 128);
-  ctx.fillStyle = '#0a0908';
+  ctx.fillStyle = '#0b0b0b';
   ctx.font = '700 72px "Inter Tight Variable", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';

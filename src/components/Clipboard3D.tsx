@@ -39,7 +39,7 @@ const PH = 1325;
 
 /** Desenha o papel: pautas, campos e o texto que a pessoa digitou. */
 function drawPaper(ctx: CanvasRenderingContext2D, note: Note, caretOn: boolean) {
-  ctx.fillStyle = '#f6f1e7';
+  ctx.fillStyle = '#f4f4f2';
   ctx.fillRect(0, 0, PW, PH);
 
   // pautas
@@ -51,7 +51,7 @@ function drawPaper(ctx: CanvasRenderingContext2D, note: Note, caretOn: boolean) 
     ctx.lineTo(PW - 60, y);
     ctx.stroke();
   }
-  ctx.strokeStyle = 'rgba(255, 74, 28, 0.45)';
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.25)';
   ctx.beginPath();
   ctx.moveTo(150, 0);
   ctx.lineTo(150, PH);
@@ -61,22 +61,22 @@ function drawPaper(ctx: CanvasRenderingContext2D, note: Note, caretOn: boolean) 
   ctx.font = '600 76px "Inter Tight Variable", sans-serif';
   ctx.fillText('Para: Vitu', 180, 150);
   ctx.font = '34px "JetBrains Mono", monospace';
-  ctx.fillStyle = '#5e584f';
+  ctx.fillStyle = '#55554f';
   ctx.fillText('UM RECADO RÁPIDO', 180, 210);
 
   const hand = (size: number) => `italic ${size}px "Instrument Serif", Georgia, serif`;
   const caret = (x: number, y: number, h: number) => {
     if (!caretOn) return;
-    ctx.fillStyle = '#ff4a1c';
+    ctx.fillStyle = '#0b0b0b';
     ctx.fillRect(x + 4, y - h * 0.78, 4, h * 0.9);
   };
 
   const field = (label: string, value: string, y: number, key: Note['active'], hint: string) => {
     ctx.font = '36px "JetBrains Mono", monospace';
-    ctx.fillStyle = note.active === key ? '#ff4a1c' : '#5e584f';
+    ctx.fillStyle = note.active === key ? '#0b0b0b' : '#55554f';
     ctx.fillText(label, 180, y - 40);
     ctx.font = hand(64);
-    ctx.fillStyle = value ? '#14110f' : 'rgba(20,17,15,0.42)';
+    ctx.fillStyle = value ? '#111111' : 'rgba(17,17,17,0.42)';
     const text = value || (note.active === key ? '' : hint);
     ctx.fillText(text, 180, y);
     if (note.active === key) caret(180 + ctx.measureText(value).width, y, 56);
@@ -86,7 +86,7 @@ function drawPaper(ctx: CanvasRenderingContext2D, note: Note, caretOn: boolean) 
   field('E-MAIL', note.email, 548, 'email', 'voce@email.com');
 
   ctx.font = '36px "JetBrains Mono", monospace';
-  ctx.fillStyle = note.active === 'msg' ? '#ff4a1c' : '#5e584f';
+  ctx.fillStyle = note.active === 'msg' ? '#0b0b0b' : '#55554f';
   ctx.fillText('MENSAGEM', 180, 674);
 
   ctx.font = hand(58);
@@ -109,10 +109,10 @@ function drawPaper(ctx: CanvasRenderingContext2D, note: Note, caretOn: boolean) 
   lines.push(line);
   const shown = lines.slice(-8);
   if (!note.msg && note.active !== 'msg') {
-    ctx.fillStyle = 'rgba(20,17,15,0.42)';
+    ctx.fillStyle = 'rgba(17,17,17,0.42)';
     ctx.fillText('o problema, o prazo, o que já existe…', 180, 730);
   } else {
-    ctx.fillStyle = '#14110f';
+    ctx.fillStyle = '#111111';
     shown.forEach((l, i) => ctx.fillText(l, 180, 730 + i * 64));
     if (note.active === 'msg') {
       const last = shown[shown.length - 1] ?? '';
@@ -122,7 +122,7 @@ function drawPaper(ctx: CanvasRenderingContext2D, note: Note, caretOn: boolean) 
 
   // assinatura no rodapé
   ctx.font = '26px "JetBrains Mono", monospace';
-  ctx.fillStyle = '#7d766b';
+  ctx.fillStyle = '#7a7a76';
   ctx.fillText('CLIQUE NUM CAMPO PARA ESCREVER, ARRASTE PARA VIRAR', 180, PH - 60);
 }
 
@@ -157,7 +157,7 @@ export const Clipboard3D = forwardRef<ClipboardHandle, { note: Note; onFieldClic
       const pmrem = new PMREMGenerator(renderer);
       scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
       scene.add(new AmbientLight('#ffffff', 0.3));
-      const key = new DirectionalLight('#fff2e6', 1.6);
+      const key = new DirectionalLight('#ffffff', 1.6);
       key.position.set(-2, 4, 5);
       scene.add(key);
 
@@ -190,9 +190,9 @@ export const Clipboard3D = forwardRef<ClipboardHandle, { note: Note; onFieldClic
       backCanvas.height = 900;
       const bctx = backCanvas.getContext('2d')!;
       const drawBack = () => {
-        bctx.fillStyle = '#e8431a';
+        bctx.fillStyle = '#151515';
         bctx.fillRect(0, 0, 660, 900);
-        bctx.fillStyle = '#0a0908';
+        bctx.fillStyle = '#ededeb';
         bctx.font = '700 170px "Inter Tight Variable", sans-serif';
         bctx.textAlign = 'center';
         bctx.fillText('VITU', 330, 470);
@@ -220,12 +220,12 @@ export const Clipboard3D = forwardRef<ClipboardHandle, { note: Note; onFieldClic
       const tex = new CanvasTexture(canvas);
       tex.colorSpace = SRGBColorSpace;
       tex.anisotropy = 8;
-      const paper = new Mesh(new PlaneGeometry(2.95, 3.82), new MeshStandardMaterial({ map: tex, color: '#d9d3c8', roughness: 0.95 }));
+      const paper = new Mesh(new PlaneGeometry(2.95, 3.82), new MeshStandardMaterial({ map: tex, color: '#d6d6d4', roughness: 0.95 }));
       paper.position.set(0, -0.22, 0.065);
       rig.add(paper);
 
       // folha de baixo, para dar volume
-      const under = new Mesh(new PlaneGeometry(2.95, 3.82), new MeshStandardMaterial({ color: '#e9e2d5', roughness: 1 }));
+      const under = new Mesh(new PlaneGeometry(2.95, 3.82), new MeshStandardMaterial({ color: '#e6e6e4', roughness: 1 }));
       under.position.set(0.02, -0.25, 0.062);
       under.rotation.z = -0.012;
       rig.add(under);

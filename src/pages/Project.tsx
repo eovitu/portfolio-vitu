@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { nextProject, type Project as P } from '../data/projects';
 import { Cover } from '../components/Cover';
-import { Counter, Roll, SplitTitle, Words } from '../components/ui';
+import { Counter, Scramble, SplitTitle, Words } from '../components/ui';
 import { Link } from '../lib/router';
 import { useReveals } from '../lib/useReveals';
 
@@ -17,7 +17,7 @@ export function Project({ project: p }: { project: P }) {
           <Cover project={p} />
         </div>
         <Link to="/trabalhos" label="Trabalhos" className="back">
-          <Roll>← Todos os trabalhos</Roll>
+          <Scramble>← Todos os trabalhos</Scramble>
         </Link>
         <h1 className="project__title">
           <SplitTitle text={p.name} />
@@ -79,12 +79,12 @@ export function Project({ project: p }: { project: P }) {
           <p className="project__links">
             {p.live && (
               <a href={p.live} target="_blank" rel="noreferrer">
-                <Roll>Ver no ar ↗</Roll>
+                <Scramble>Ver no ar ↗</Scramble>
               </a>
             )}
             {p.repo && (
               <a href={p.repo} target="_blank" rel="noreferrer">
-                <Roll>Código no GitHub ↗</Roll>
+                <Scramble>Código no GitHub ↗</Scramble>
               </a>
             )}
           </p>

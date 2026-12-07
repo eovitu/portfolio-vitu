@@ -13,6 +13,53 @@ export function Roll({ children }: { children: string }) {
   );
 }
 
+const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#%&*+=/<>0123456789';
+
+/**
+ * Texto que embaralha as letras e se reorganiza quando o mouse passa
+ * no link ou botão em volta.
+ */
+export function Scramble({ children }: { children: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    const host = el?.closest('a, button');
+    if (!el || !host || prefersReduced()) return;
+    const text = children;
+    let raf = 0;
+    const run = () => {
+      cancelAnimationFrame(raf);
+      const start = performance.now();
+      const tick = () => {
+        const k = (performance.now() - start) / 420;
+        const fixed = Math.floor(k * text.length);
+        el.textContent = [...text]
+          .map((ch, i) => (i < fixed || ch === ' ' ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0]))
+          .join('');
+        if (k < 1) raf = requestAnimationFrame(tick);
+        else el.textContent = text;
+      };
+      tick();
+    };
+    host.addEventListener('pointerenter', run);
+    host.addEventListener('focus', run);
+    return () => {
+      cancelAnimationFrame(raf);
+      host.removeEventListener('pointerenter', run);
+      host.removeEventListener('focus', run);
+      el.textContent = text;
+    };
+  }, [children]);
+  return (
+    <span className="scramble">
+      <span className="sr-only">{children}</span>
+      <span aria-hidden="true" ref={ref}>
+        {children}
+      </span>
+    </span>
+  );
+}
+
 /** Elemento que segue o mouse de leve. */
 export function Magnetic({ children, strength = 0.3 }: { children: ReactNode; strength?: number }) {
   const ref = useRef<HTMLSpanElement>(null);

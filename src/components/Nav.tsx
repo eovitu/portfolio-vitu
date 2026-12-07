@@ -4,7 +4,7 @@ import { gsap, lockScroll } from '../lib/motion';
 import { award, useXp } from '../lib/xp';
 import { chime, setAmbient } from '../lib/ambient';
 import { projects } from '../data/projects';
-import { Roll } from './ui';
+import { Roll, Scramble } from './ui';
 
 const links = [
   { to: '/', label: 'Início' },
@@ -174,7 +174,7 @@ export function Nav() {
             className="dock__cta"
             data-cursor="Oi!"
           >
-            <Roll>{onContact ? 'Ver os trabalhos' : 'Vamos conversar'}</Roll>
+            <Scramble>{onContact ? 'Ver os trabalhos' : 'Vamos conversar'}</Scramble>
           </Link>
           <button className={`glass dock__round ${open ? 'is-open' : ''}`} onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="menu" aria-label={open ? 'Fechar menu' : 'Abrir menu'}>
             <span className="dock__burger" />

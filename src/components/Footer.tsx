@@ -1,6 +1,6 @@
 import { profile } from '../data/projects';
 import { Link, useRouter } from '../lib/router';
-import { Clock, Magnetic, Roll } from './ui';
+import { Clock, Magnetic, Scramble } from './ui';
 
 export function Footer() {
   const { path } = useRouter();
@@ -15,11 +15,11 @@ export function Footer() {
       </Magnetic>
       <div className="footer__row">
         <a href={`mailto:${profile.email}`}>
-          <Roll>{profile.email}</Roll>
+          <Scramble>{profile.email}</Scramble>
         </a>
         {profile.socials.map((s) => (
           <a key={s.label} href={s.href} target="_blank" rel="noreferrer">
-            <Roll>{s.label}</Roll>
+            <Scramble>{s.label}</Scramble>
           </a>
         ))}
         <Clock />
