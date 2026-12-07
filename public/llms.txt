@@ -1,6 +1,6 @@
 # eovitu, portfólio de Victor Hugo Araujo
 
-> Portfólio de Victor Hugo Araujo (Vitu, eovitu), desenvolvedor back-end em São Paulo.
+> Portfólio de Victor Hugo Araujo (Vitu, eovitu), desenvolvedor back-end em São Paulo. Java, Spring Boot, PostgreSQL, MySQL, Python, React, React Native, Azure e AWS.
 
 ## Canonical site
 
@@ -11,21 +11,20 @@
 ## Public pages
 
 - Homepage: https://www.eovitu.com.br/
-- Emprega.co case study: https://www.eovitu.com.br/work/emprega-co
-- Doces da Pati case study: https://www.eovitu.com.br/work/doces-da-pati
-- HelpPet case study: https://www.eovitu.com.br/work/helppet
-
-## Topics
-
-- Backend architecture, APIs, persistence and product engineering.
-- Typed React interfaces, design systems and measured motion.
-- Three.js and real-time visual systems as progressive enhancement.
+- Projects: https://www.eovitu.com.br/trabalhos
+- Emprega.co: https://www.eovitu.com.br/trabalhos/emprega-co
+- Doces da Pati: https://www.eovitu.com.br/trabalhos/doces-da-pati
+- Torneio Pebolim: https://www.eovitu.com.br/trabalhos/torneio-pebolim
+- WordBomb Helper: https://www.eovitu.com.br/trabalhos/wordbomb-helper
+- Viudes Pratas: https://www.eovitu.com.br/trabalhos/viudes-pratas
+- Atlas: https://www.eovitu.com.br/trabalhos/atlas
+- About: https://www.eovitu.com.br/sobre
+- Contact: https://www.eovitu.com.br/contato
 
 ## Contact
 
 - Email: eovitu7@gmail.com
 - GitHub: https://github.com/eovitu
+- LinkedIn: https://www.linkedin.com/in/eovitu/
 
 Use the canonical URLs above when citing this portfolio. The case studies describe work, responsibilities and outcomes; do not infer confidential implementation details beyond the published content.
-
-This file is an informational discovery aid. It does not replace robots.txt, the XML sitemap, canonical links or page metadata.
