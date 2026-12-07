@@ -38,7 +38,7 @@ def srgb(h):
     return tuple(c(int(h[i:i + 2], 16)) for i in (0, 2, 4))
 
 
-orange = mat('Board', srgb('1a1a1a'), rough=0.32, coat=0.8)
+orange = mat('Board', srgb('2f4bff'), rough=0.32, coat=0.8)
 steel = mat('Steel', srgb('d6d2cc'), metal=1.0, rough=0.18)
 dark = mat('SteelDark', srgb('8d8882'), metal=1.0, rough=0.35)
 

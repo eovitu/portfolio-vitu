@@ -1214,7 +1214,7 @@ button:hover > * > .roll .roll__track {
   justify-self: end; display: inline-flex; align-items: center; gap: 8px;
   padding: 10px 16px; border-radius: 999px; font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums;
 }
-.hud__star { color: var(--signal); }
+.hud__star { color: var(--accent); }
 
 .dock {
   position: fixed; left: 50%; bottom: 22px; z-index: 100;
