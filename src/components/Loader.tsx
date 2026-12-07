@@ -15,9 +15,14 @@ function preloadTasks(): Promise<unknown>[] {
     document.fonts.load('700 100px "Inter Tight Variable"'),
     document.fonts.load('italic 100px "Instrument Serif"'),
     document.fonts.load('500 26px "JetBrains Mono"'),
+    document.fonts.load('400 16px "Inter Tight Variable"'),
+    document.fonts.load('600 40px "JetBrains Mono"'),
+    // tudo que as outras páginas usam já fica em cache: trocar de página não baixa nada
     import('./HeroCloud'),
     import('./ScrollBall'),
+    import('./Clipboard3D'),
     loadModel('/models/token.glb').catch(() => {}),
+    loadModel('/models/clipboard.glb').catch(() => {}),
     img('/victor-2010-720.webp'),
   ];
 }

@@ -29,6 +29,8 @@ export function Scramble({ children }: { children: string }) {
     let raf = 0;
     const run = () => {
       cancelAnimationFrame(raf);
+      // trava a largura para o botão não tremer enquanto as letras trocam
+      el.style.width = `${el.offsetWidth}px`;
       const start = performance.now();
       const tick = () => {
         const k = (performance.now() - start) / 420;
@@ -37,7 +39,10 @@ export function Scramble({ children }: { children: string }) {
           .map((ch, i) => (i < fixed || ch === ' ' ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0]))
           .join('');
         if (k < 1) raf = requestAnimationFrame(tick);
-        else el.textContent = text;
+        else {
+          el.textContent = text;
+          el.style.width = '';
+        }
       };
       tick();
     };

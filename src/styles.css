@@ -28,6 +28,7 @@
 }
 
 html {
+  overflow-x: clip;
   background: var(--ink);
   color-scheme: dark;
   overscroll-behavior-y: none;
@@ -166,12 +167,17 @@ ul {
 /* ============ Grain ============ */
 .grain {
   position: fixed;
-  inset: -50%;
+  inset: -8%;
+  will-change: transform;
   z-index: 90;
   pointer-events: none;
   opacity: 0.08;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   animation: grain 0.8s steps(4) infinite;
+}
+/* no celular o grão animado custa caro no scroll e quase não aparece */
+@media (pointer: coarse) {
+  .grain { display: none; }
 }
 @keyframes grain {
   0% { transform: translate(0, 0); }
@@ -822,6 +828,7 @@ button:hover > * > .roll .roll__track {
 }
 .project__full {
   padding: 0;
+  overflow: clip;
 }
 .project__full figure {
   position: absolute;
@@ -1264,7 +1271,7 @@ button:hover > * > .roll .roll__track {
 
 /* ============ Letras que embaralham ============ */
 .scramble { display: inline-block; white-space: nowrap; }
-.scramble [aria-hidden] { font-variant-numeric: tabular-nums; }
+.scramble [aria-hidden] { display: inline-block; overflow: hidden; vertical-align: bottom; }
 
 /* ============ Nome do projeto: fica azul no hover ============ */
 .stack__name { transition: color 0.4s var(--ease); }
@@ -1303,3 +1310,35 @@ button:hover > * > .roll .roll__track {
 .rail__card:nth-child(odd) .key { color: #8c9cff; }
 .rail__card:nth-child(even) .key { color: var(--accent); }
 .rail__card:nth-child(even) .rail__n { color: var(--accent); }
+
+/* sombra embaixo do painel: o nome branco lê bem mesmo em capa clara */
+.stack__inner::after {
+  content: ''; position: absolute; inset: 45% 0 0; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.72));
+}
+.stack__text { z-index: 1; }
+@media (max-width: 900px) {
+  /* deixa o nome acima do dock */
+  .stack__text { bottom: calc(var(--pad) + 84px); }
+}
+
+/* ============ Capas animadas ============ */
+.cover [class^='a-'] { transform-box: fill-box; transform-origin: center; animation-delay: var(--d, 0s); animation-play-state: paused; }
+.cover.is-live [class^='a-'] { animation-play-state: running; }
+.a-ripple { animation: ripple 3.2s ease-in-out infinite; }
+.a-pop { animation: pop 2.6s ease-in-out infinite; }
+.a-bar { transform-origin: bottom !important; animation: bar 1.8s ease-in-out infinite alternate; }
+.a-spin { transform-box: view-box !important; transform-origin: 400px 300px !important; animation: spin var(--t, 20s) linear infinite; }
+.a-breathe { animation: breathe 4s ease-in-out infinite; }
+.a-wave { transform-box: view-box !important; animation: wave-run 7s linear infinite; }
+.a-bob { animation: bob 3.4s ease-in-out infinite; }
+@keyframes ripple { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+@keyframes pop { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.55); } }
+@keyframes bar { from { transform: scaleY(0.35); } to { transform: scaleY(1); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+@keyframes wave-run { to { transform: translateX(var(--p)); } }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-18px); } }
+@media (prefers-reduced-motion: reduce) {
+  .cover [class^='a-'] { animation: none; }
+}

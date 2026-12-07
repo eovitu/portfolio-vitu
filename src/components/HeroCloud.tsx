@@ -141,11 +141,11 @@ export default function HeroCloud() {
       cards.forEach((c, i) => {
         const far = i >= projects.length;
         const a = (i / cards.length) * Math.PI * 2 + rand(i + 1) * 0.5;
-        const rx = halfW * (mobile ? 0.62 : far ? 0.86 : 0.72);
-        const ry = halfH * (mobile ? 0.62 : far ? 0.7 : 0.56);
-        c.cloud.set(Math.cos(a) * rx, Math.sin(a) * ry + (mobile ? 0.6 : 0.15), far ? -3 - rand(i + 7) * 2 : rand(i + 9) * 1.2);
+        const rx = halfW * (mobile ? 0.7 : far ? 0.86 : 0.72);
+        const ry = halfH * (mobile ? 0.34 : far ? 0.7 : 0.56);
+        c.cloud.set(Math.cos(a) * rx, Math.sin(a) * ry + (mobile ? 0.05 : 0.15), far ? -3 - rand(i + 7) * 2 : rand(i + 9) * 1.2);
         c.cloudRot.set((rand(i + 11) - 0.5) * 0.5, (rand(i + 13) - 0.5) * 0.9, (rand(i + 17) - 0.5) * 0.4);
-        if (mobile) c.mesh.scale.setScalar(0.7);
+        if (mobile) c.mesh.scale.setScalar(0.6);
       });
     };
 
@@ -257,7 +257,7 @@ export default function HeroCloud() {
           (c.cloudRot.y - smooth.x * 0.3) * (1 - c.hover) * (1 - ease) + a * ease,
           c.cloudRot.z * (1 - c.hover) * (1 - ease),
         );
-        const base = mobile ? 0.7 : i >= projects.length ? 0.6 : 0.82;
+        const base = mobile ? 0.6 : i >= projects.length ? 0.6 : 0.82;
         c.mesh.scale.setScalar(base * (1 + c.hover * 0.12));
       });
 
@@ -272,6 +272,10 @@ export default function HeroCloud() {
         accents[i].needsUpdate = true;
       });
     });
+    // sobe texturas e compila os shaders agora, atrás do loader, para o primeiro
+    // hover e o primeiro scroll não engasgarem
+    [...textures, ...accents].forEach((tx) => renderer.initTexture(tx));
+    renderer.compile(scene, camera);
     loop();
 
     return () => {
