@@ -51,6 +51,7 @@ export function RouterProvider({ children }: { children: ReactNode }) {
       },
     });
     tl.set(el, { display: 'block' })
+      .set(el.querySelector('.wipe__label'), { opacity: 0 })
       .fromTo(
         panels,
         { yPercent: 100 },
@@ -58,9 +59,10 @@ export function RouterProvider({ children }: { children: ReactNode }) {
       )
       .fromTo(
         el.querySelector('.wipe__label'),
-        { yPercent: 110 },
-        { yPercent: 0, duration: 0.6, ease: 'expo.out' },
-        '-=0.3',
+        // o nome só entra depois que a cortina cobriu a tela toda
+        { yPercent: 60, opacity: 0 },
+        { yPercent: 0, opacity: 1, duration: 0.5, ease: 'expo.out' },
+        '>-0.05',
       )
       .add(commit)
       // a página antiga pode devolver a rolagem ao desmontar; zera de novo antes de abrir
