@@ -50,7 +50,7 @@ export function RouterProvider({ children }: { children: ReactNode }) {
         openRevealGate();
       },
     });
-    tl.set(el, { visibility: 'visible' })
+    tl.set(el, { display: 'block' })
       .fromTo(
         panels,
         { yPercent: 100 },
@@ -65,11 +65,12 @@ export function RouterProvider({ children }: { children: ReactNode }) {
       .add(commit)
       // a página antiga pode devolver a rolagem ao desmontar; zera de novo antes de abrir
       .add(() => window.dispatchEvent(new CustomEvent('route:top')), '+=0.12')
-      .add(openRevealGate, '+=0.05')
       .to(el.querySelector('.wipe__label'), { yPercent: -110, opacity: 0, duration: 0.45, ease: 'expo.in' }, '<')
       .to(panels, { yPercent: -100, duration: 0.8, ease: 'expo.inOut', stagger: 0.06 }, '<0.1')
+      // o texto da página nova só começa a subir quando a cortina já quase saiu
+      .add(openRevealGate, '-=0.3')
       .set(el.querySelector('.wipe__label'), { opacity: 1 })
-      .set(el, { visibility: 'hidden' });
+      .set(el, { display: 'none' });
   }, []);
 
   const navigate = useCallback(

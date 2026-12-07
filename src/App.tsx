@@ -71,7 +71,9 @@ function Routes({ ready }: { ready: boolean }) {
 
 function HomeWorld() {
   const { path } = useRouter();
-  return path === '/' ? <World3D /> : null;
+  // no celular as fichas giratórias ficam por cima do título e pesam no scroll
+  const [wide] = useState(() => window.matchMedia('(min-width: 768px)').matches);
+  return path === '/' && wide ? <World3D /> : null;
 }
 
 export function App() {
@@ -92,16 +94,13 @@ export function App() {
       <Nav />
       <Routes ready={ready} />
       <Footer />
-      {ready && (
-        <Suspense fallback={null}>
-          <HomeWorld />
-        </Suspense>
-      )}
-      {ready && (
-        <Suspense fallback={null}>
-          <ScrollBall />
-        </Suspense>
-      )}
+      {/* montados já no carregamento: o trabalho pesado acontece atrás do loader */}
+      <Suspense fallback={null}>
+        <HomeWorld />
+      </Suspense>
+      <Suspense fallback={null}>
+        <ScrollBall />
+      </Suspense>
       <div className="grain" aria-hidden="true" />
       <Analytics />
     </RouterProvider>
