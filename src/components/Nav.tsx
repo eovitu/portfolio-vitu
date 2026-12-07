@@ -24,12 +24,18 @@ export function Nav() {
   const [toast, setToast] = useState(false);
   // o dock sai do caminho enquanto a pessoa desce e volta quando ela sobe ou para
   const [hideDock, setHideDock] = useState(false);
+  // o topo some ao descer (para não cobrir o texto) e volta ao subir
+  const [hideHud, setHideHud] = useState(false);
   useEffect(() => {
     let last = scrollY;
     let idle = 0;
     const onScroll = () => {
       const y = scrollY;
-      if (Math.abs(y - last) > 6) setHideDock(y > last && y > 200);
+      if (Math.abs(y - last) > 6) {
+        setHideDock(y > last && y > 200);
+        setHideHud(y > last && y > 120);
+      }
+      if (y < 120) setHideHud(false);
       last = y;
       clearTimeout(idle);
       idle = window.setTimeout(() => setHideDock(false), 900);
@@ -117,7 +123,7 @@ export function Nav() {
 
   return (
     <>
-      <header className="hud">
+      <header className={`hud${hideHud && !open ? ' is-hidden' : ''}`}>
         <div className="hud__left">
           <Link to="/" className="hud__logo" label="Início" aria-label="Vitu, página inicial">
             VITU<sup>®</sup>
