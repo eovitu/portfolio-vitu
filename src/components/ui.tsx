@@ -145,14 +145,39 @@ export function SplitTitle({ text, delay = 0, play = true }: { text: string; del
 
 /** Frase em que as palavras acendem conforme o scroll. */
 export function Words({ text, className = '' }: { text: string; className?: string }) {
+  // *palavra* marca palavra-chave, que sai na cor de destaque
+  let on = false;
   return (
     <p className={className} data-reveal="words">
-      {text.split(' ').map((w, i) => (
-        <span className="w" key={i}>
-          {w}{' '}
-        </span>
-      ))}
+      {text.split(' ').map((w, i) => {
+        const start = w.startsWith('*');
+        if (start) on = true;
+        const key = on;
+        if (/\*[.,:;!?]?$/.test(w)) on = false;
+        return (
+          <span className={key ? 'w key' : 'w'} key={i}>
+            {w.replace(/\*/g, '')}{' '}
+          </span>
+        );
+      })}
     </p>
+  );
+}
+
+/** Texto com *palavras-chave* marcadas entre asteriscos. */
+export function Keyed({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(\*[^*]+\*)/).map((part, i) =>
+        part.startsWith('*') ? (
+          <strong className="key" key={i}>
+            {part.slice(1, -1)}
+          </strong>
+        ) : (
+          part
+        ),
+      )}
+    </>
   );
 }
 

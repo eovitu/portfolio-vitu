@@ -635,8 +635,8 @@ button:hover > * > .roll .roll__track {
   transition: background 0.3s, color 0.3s;
 }
 .rail__stages .is-on {
-  background: var(--ink);
-  color: var(--bone);
+  background: var(--accent);
+  color: #fff;
 }
 .rail__track {
   display: flex;
@@ -718,7 +718,7 @@ button:hover > * > .roll .roll__track {
   transition: color 0.4s;
 }
 .footer__title:hover {
-  color: var(--signal);
+  color: var(--accent);
 }
 .footer__row {
   display: flex;
@@ -1301,3 +1301,11 @@ button:hover > * > .roll .roll__track {
 .hero__title { position: relative; z-index: 2; pointer-events: none; }
 .hero__canvas { z-index: 0; }
 .hero.is-card .hero__title { opacity: 0.85; transition: opacity 0.4s; }
+
+/* palavras-chave na cor de destaque; em fundo escuro, um azul mais claro para ler bem */
+.key { color: var(--accent); font-weight: inherit; }
+.w.key { color: var(--accent); }
+.scene:not(.scene--bone):not(.scene--signal) .key,
+.rail__card:nth-child(odd) .key { color: #8c9cff; }
+.rail__card:nth-child(even) .key { color: var(--accent); }
+.rail__card:nth-child(even) .rail__n { color: var(--accent); }

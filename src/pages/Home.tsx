@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { process, projects, services } from '../data/projects';
 import { ProjectStack } from '../components/Scenes';
-import { Clock, Scramble, SplitTitle, Words } from '../components/ui';
+import { Clock, Keyed, Scramble, SplitTitle, Words } from '../components/ui';
 import { Link } from '../lib/router';
 import { gsap, prefersReduced } from '../lib/motion';
 import { useReveals } from '../lib/useReveals';
@@ -19,7 +19,7 @@ export function Home({ ready }: { ready: boolean }) {
       <section className="scene scene--bone intro" data-scene="Quem">
         <Words
           className="intro__text"
-          text="Eu escrevo a parte do software que ninguém vê: APIs, filas e bancos de dados. Quando ela funciona, o app parece rápido e ninguém lembra que eu existo. É assim que eu gosto."
+          text="Eu escrevo a parte do software que *ninguém vê:* *APIs,* *filas* e *bancos de dados.* Quando ela funciona, o app parece rápido e ninguém lembra que eu existo. É assim que eu gosto."
         />
         <span className="intro__sign">Vitu</span>
       </section>
@@ -34,7 +34,9 @@ export function Home({ ready }: { ready: boolean }) {
           {services.map((s) => (
             <li key={s.title} data-reveal="up">
               <h3>{s.title}</h3>
-              <p>{s.text}</p>
+              <p>
+                <Keyed text={s.text} />
+              </p>
             </li>
           ))}
         </ol>
@@ -136,7 +138,9 @@ function ProcessRail() {
             <span className="rail__n">{p.n}</span>
             <div>
               <h3>{p.title}</h3>
-              <p>{p.text}</p>
+              <p>
+                <Keyed text={p.text} />
+              </p>
             </div>
           </article>
         ))}

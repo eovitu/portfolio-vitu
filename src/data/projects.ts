@@ -218,18 +218,18 @@ export const profile = {
 };
 
 export const services = [
-  { title: 'APIs em Java', text: 'Spring Boot, Spring Security com JWT e documentação OpenAPI.' },
-  { title: 'Banco de dados', text: 'PostgreSQL e MySQL modelados com migrations e restrições.' },
-  { title: 'Apps e sites', text: 'React, Next.js e React Native com Expo, do layout ao deploy.' },
-  { title: 'Nuvem e CI', text: 'Azure, AWS e GitHub Actions com deploy automático.' },
+  { title: 'APIs em Java', text: '*Spring Boot*, Spring Security com *JWT* e documentação OpenAPI.' },
+  { title: 'Banco de dados', text: '*PostgreSQL* e *MySQL* modelados com migrations e restrições.' },
+  { title: 'Apps e sites', text: 'React, Next.js e *React Native* com Expo, do layout ao *deploy*.' },
+  { title: 'Nuvem e CI', text: '*Azure*, *AWS* e GitHub Actions com *deploy automático*.' },
 ];
 
 export const process = [
-  { n: '00', title: 'Escutar', text: 'Entender o problema antes de abrir o editor.' },
-  { n: '01', title: 'Mapear', text: 'Desenhar dados, fluxos e onde as coisas quebram.' },
-  { n: '02', title: 'Construir', text: 'Entregas pequenas, testadas e no ar cedo.' },
-  { n: '03', title: 'Revisar', text: 'Pull request lido com calma, teste passando.' },
-  { n: '04', title: 'Cuidar', text: 'Documentar, passar o bastão, manter vivo.' },
+  { n: '00', title: 'Escutar', text: 'Entender o *problema* antes de abrir o editor.' },
+  { n: '01', title: 'Mapear', text: 'Desenhar *dados*, *fluxos* e onde as coisas quebram.' },
+  { n: '02', title: 'Construir', text: 'Entregas *pequenas*, *testadas* e no ar cedo.' },
+  { n: '03', title: 'Revisar', text: 'Pull request lido com *calma*, teste passando.' },
+  { n: '04', title: 'Cuidar', text: '*Documentar*, passar o bastão, manter *vivo*.' },
 ];
 
 export const timeline = [
