@@ -43,7 +43,7 @@ function drawPaper(ctx: CanvasRenderingContext2D, note: Note, caretOn: boolean) 
   ctx.fillRect(0, 0, PW, PH);
 
   // pautas
-  ctx.strokeStyle = 'rgba(40, 90, 160, 0.16)';
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.14)';
   ctx.lineWidth = 2;
   for (let y = 330; y < PH - 40; y += 64) {
     ctx.beginPath();
@@ -60,23 +60,23 @@ function drawPaper(ctx: CanvasRenderingContext2D, note: Note, caretOn: boolean) 
   ctx.fillStyle = '#0a0908';
   ctx.font = '600 76px "Inter Tight Variable", sans-serif';
   ctx.fillText('Para: Vitu', 180, 150);
-  ctx.font = '34px "JetBrains Mono", monospace';
-  ctx.fillStyle = '#55554f';
+  ctx.font = '600 36px "JetBrains Mono", monospace';
+  ctx.fillStyle = '#111111';
   ctx.fillText('UM RECADO RÁPIDO', 180, 210);
 
   const hand = (size: number) => `italic ${size}px "Instrument Serif", Georgia, serif`;
   const caret = (x: number, y: number, h: number) => {
     if (!caretOn) return;
-    ctx.fillStyle = '#0b0b0b';
+    ctx.fillStyle = '#2f4bff';
     ctx.fillRect(x + 4, y - h * 0.78, 4, h * 0.9);
   };
 
   const field = (label: string, value: string, y: number, key: Note['active'], hint: string) => {
-    ctx.font = '36px "JetBrains Mono", monospace';
-    ctx.fillStyle = note.active === key ? '#0b0b0b' : '#55554f';
-    ctx.fillText(label, 180, y - 40);
-    ctx.font = hand(64);
-    ctx.fillStyle = value ? '#111111' : 'rgba(17,17,17,0.42)';
+    ctx.font = '600 40px "JetBrains Mono", monospace';
+    ctx.fillStyle = note.active === key ? '#2f4bff' : '#111111';
+    ctx.fillText(label, 180, y - 70);
+    ctx.font = hand(70);
+    ctx.fillStyle = value ? '#111111' : 'rgba(17,17,17,0.8)';
     const text = value || (note.active === key ? '' : hint);
     ctx.fillText(text, 180, y);
     if (note.active === key) caret(180 + ctx.measureText(value).width, y, 56);
@@ -85,11 +85,11 @@ function drawPaper(ctx: CanvasRenderingContext2D, note: Note, caretOn: boolean) 
   field('DE', note.name, 380, 'name', 'seu nome');
   field('E-MAIL', note.email, 548, 'email', 'voce@email.com');
 
-  ctx.font = '36px "JetBrains Mono", monospace';
-  ctx.fillStyle = note.active === 'msg' ? '#0b0b0b' : '#55554f';
-  ctx.fillText('MENSAGEM', 180, 674);
+  ctx.font = '600 40px "JetBrains Mono", monospace';
+  ctx.fillStyle = note.active === 'msg' ? '#2f4bff' : '#111111';
+  ctx.fillText('MENSAGEM', 180, 656);
 
-  ctx.font = hand(58);
+  ctx.font = hand(62);
   const maxW = PW - 240;
   const words = (note.msg || '').split(/(\s+)/);
   const lines: string[] = [];
@@ -109,7 +109,7 @@ function drawPaper(ctx: CanvasRenderingContext2D, note: Note, caretOn: boolean) 
   lines.push(line);
   const shown = lines.slice(-8);
   if (!note.msg && note.active !== 'msg') {
-    ctx.fillStyle = 'rgba(17,17,17,0.42)';
+    ctx.fillStyle = 'rgba(17,17,17,0.8)';
     ctx.fillText('o problema, o prazo, o que já existe…', 180, 730);
   } else {
     ctx.fillStyle = '#111111';
@@ -121,8 +121,8 @@ function drawPaper(ctx: CanvasRenderingContext2D, note: Note, caretOn: boolean) 
   }
 
   // assinatura no rodapé
-  ctx.font = '26px "JetBrains Mono", monospace';
-  ctx.fillStyle = '#7a7a76';
+  ctx.font = '600 28px "JetBrains Mono", monospace';
+  ctx.fillStyle = '#333333';
   ctx.fillText('CLIQUE NUM CAMPO PARA ESCREVER, ARRASTE PARA VIRAR', 180, PH - 60);
 }
 
@@ -220,7 +220,7 @@ export const Clipboard3D = forwardRef<ClipboardHandle, { note: Note; onFieldClic
       const tex = new CanvasTexture(canvas);
       tex.colorSpace = SRGBColorSpace;
       tex.anisotropy = 8;
-      const paper = new Mesh(new PlaneGeometry(2.95, 3.82), new MeshStandardMaterial({ map: tex, color: '#d6d6d4', roughness: 0.95 }));
+      const paper = new Mesh(new PlaneGeometry(2.95, 3.82), new MeshStandardMaterial({ map: tex, color: '#f2f2f0', roughness: 0.95 }));
       paper.position.set(0, -0.22, 0.065);
       rig.add(paper);
 
