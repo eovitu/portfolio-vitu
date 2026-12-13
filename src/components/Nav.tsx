@@ -46,6 +46,7 @@ export function Nav() {
     };
   }, []);
   const marker = useRef<HTMLSpanElement>(null);
+  const menuBtn = useRef<HTMLButtonElement>(null);
   const xp = useXp();
   const xpEl = useRef<HTMLSpanElement>(null);
 
@@ -53,9 +54,24 @@ export function Nav() {
 
   useEffect(() => {
     lockScroll(open);
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    // com o menu aberto, só o painel e o dock recebem foco (o resto fica inerte)
+    const menu = document.getElementById('menu');
+    const dock = menuBtn.current?.closest('.dock');
+    const others = open && menu?.parentElement
+      ? [...menu.parentElement.children].filter((n) => n !== menu && n !== dock && !n.hasAttribute('inert'))
+      : [];
+    others.forEach((n) => n.setAttribute('inert', ''));
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || !open) return;
+      setOpen(false);
+      // devolve o foco ao botão que abriu, sem rolar a página
+      menuBtn.current?.focus({ preventScroll: true });
+    };
     window.addEventListener('keydown', esc);
-    return () => window.removeEventListener('keydown', esc);
+    return () => {
+      window.removeEventListener('keydown', esc);
+      others.forEach((n) => n.removeAttribute('inert'));
+    };
   }, [open]);
 
   // régua: o marcador anda com a rolagem da página
@@ -169,7 +185,7 @@ export function Nav() {
           >
             <Scramble>{onContact ? 'Ver os trabalhos' : 'Vamos conversar'}</Scramble>
           </Link>
-          <button data-magnetic className={`glass dock__round ${open ? 'is-open' : ''}`} onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="menu" aria-label={open ? 'Fechar menu' : 'Abrir menu'}>
+          <button ref={menuBtn} data-magnetic className={`glass dock__round ${open ? 'is-open' : ''}`} onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="menu" aria-label={open ? 'Fechar menu' : 'Abrir menu'}>
             <span className="dock__burger" />
           </button>
         </div>
