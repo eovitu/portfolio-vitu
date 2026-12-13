@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { gsap, prefersReduced } from '../lib/motion';
+import { gsap, prefersReduced, ScrollTrigger } from '../lib/motion';
 
 const STACK = ['Java', 'Spring Boot', 'Python', 'PostgreSQL', 'MySQL', 'Azure', 'AWS', 'React', 'React Native'];
 
@@ -12,6 +12,16 @@ export function Marquee() {
   const root = useRef<HTMLElement>(null);
   const [reduced] = useState(prefersReduced);
   const [list, setList] = useState(reduced);
+
+  // a altura da seção muda entre faixa e lista: recalcula os gatilhos de rolagem abaixo
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    ScrollTrigger.refresh(true);
+  }, [list]);
 
   useEffect(() => {
     const el = root.current;
