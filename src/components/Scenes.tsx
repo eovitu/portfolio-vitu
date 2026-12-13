@@ -54,6 +54,7 @@ export function ProjectStack({ projects }: { projects: Project[] }) {
 
   useEffect(() => {
     if (prefersReduced()) return;
+    const off: (() => void)[] = [];
     const ctx = gsap.context(() => {
       const panels = gsap.utils.toArray<HTMLElement>('.stack__panel');
       panels.forEach((panel, i) => {
@@ -83,7 +84,7 @@ export function ProjectStack({ projects }: { projects: Project[] }) {
           const ay = gsap.quickTo(art, 'y', { duration: 1.2, ease: 'power3.out' });
           const tx = gsap.quickTo(text, 'x', { duration: 1, ease: 'power3.out' });
           const ty = gsap.quickTo(text, 'y', { duration: 1, ease: 'power3.out' });
-          inner.addEventListener('pointermove', (e) => {
+          const onMove = (e: PointerEvent) => {
             const r = inner.getBoundingClientRect();
             const nx = (e.clientX - r.left) / r.width - 0.5;
             const ny = (e.clientY - r.top) / r.height - 0.5;
@@ -91,17 +92,26 @@ export function ProjectStack({ projects }: { projects: Project[] }) {
             ay(-ny * 40);
             tx(nx * 18);
             ty(ny * 10);
-          });
-          inner.addEventListener('pointerleave', () => {
+          };
+          const onLeave = () => {
             ax(0);
             ay(0);
             tx(0);
             ty(0);
+          };
+          inner.addEventListener('pointermove', onMove);
+          inner.addEventListener('pointerleave', onLeave);
+          off.push(() => {
+            inner.removeEventListener('pointermove', onMove);
+            inner.removeEventListener('pointerleave', onLeave);
           });
         });
       }
     }, root);
-    return () => ctx.revert();
+    return () => {
+      off.forEach((f) => f());
+      ctx.revert();
+    };
   }, [projects]);
 
   return (
