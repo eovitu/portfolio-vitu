@@ -1,18 +1,21 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { gsap, prefersReduced } from '../lib/motion';
 
 const STACK = ['Java', 'Spring Boot', 'Python', 'PostgreSQL', 'MySQL', 'Azure', 'AWS', 'React', 'React Native'];
 
 /**
  * Duas faixas com a stack correndo em sentidos opostos. A rolagem acelera
- * a faixa e inverte o sentido quando a pessoa sobe a página.
+ * a faixa e inverte o sentido quando a pessoa sobe a página. Com movimento
+ * reduzido (ou pelo botão) vira uma lista estática, com cada tecnologia uma vez.
  */
 export function Marquee() {
   const root = useRef<HTMLElement>(null);
+  const [reduced] = useState(prefersReduced);
+  const [list, setList] = useState(reduced);
 
   useEffect(() => {
     const el = root.current;
-    if (!el || prefersReduced()) return;
+    if (!el || list) return;
     const rows = [...el.querySelectorAll<HTMLElement>('.marquee__row')];
     const offset = rows.map(() => 0);
     let lastY = scrollY;
@@ -42,7 +45,7 @@ export function Marquee() {
       gsap.ticker.remove(tick);
       io.disconnect();
     };
-  }, []);
+  }, [list]);
 
   const items = (k: string) =>
     [...STACK, ...STACK].map((s, i) => (
@@ -53,13 +56,32 @@ export function Marquee() {
     ));
 
   return (
-    <section className="marquee" ref={root} aria-label={`Stack: ${STACK.join(', ')}`}>
-      <div className="marquee__row" aria-hidden="true">
-        {items('a')}
-      </div>
-      <div className="marquee__row marquee__row--outline" aria-hidden="true">
-        {items('b')}
-      </div>
+    <section className={`marquee${list ? ' marquee--list' : ''}`} ref={root} aria-label="Stack">
+      {!reduced && (
+        <button type="button" className="marquee__toggle mono" aria-pressed={list} onClick={() => setList((v) => !v)}>
+          Lista
+        </button>
+      )}
+      {list ? (
+        <ul className="marquee__list">
+          {STACK.map((s) => (
+            <li key={s} className="marquee__item">
+              {s}
+              <i aria-hidden="true">✦</i>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <>
+          <p className="sr-only">{STACK.join(', ')}</p>
+          <div className="marquee__row" aria-hidden="true">
+            {items('a')}
+          </div>
+          <div className="marquee__row marquee__row--outline" aria-hidden="true">
+            {items('b')}
+          </div>
+        </>
+      )}
     </section>
   );
 }

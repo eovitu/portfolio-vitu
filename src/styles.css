@@ -1379,3 +1379,18 @@ button:hover > * > .roll .roll__track {
   border-radius: 12px;
   box-shadow: 0 0 0 1px rgba(237, 237, 235, 0.06), 0 18px 40px rgba(0, 0, 0, 0.55);
 }
+
+/* faixa da stack: controle discreto e versão em lista */
+.marquee__toggle {
+  position: absolute; top: 12px; right: var(--pad); z-index: 1;
+  padding: 6px 10px; min-height: 32px; border-radius: 999px;
+  background: transparent; color: rgba(237, 237, 235, 0.6);
+  border: 1px solid rgba(237, 237, 235, 0.2); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
+}
+.marquee__toggle:hover, .marquee__toggle:focus-visible { color: var(--bone); border-color: var(--accent); }
+.marquee__list {
+  list-style: none; margin: 0; padding: 0 var(--pad);
+  display: flex; flex-wrap: wrap; column-gap: 0.1em; row-gap: 0.1em;
+}
+.marquee--list .marquee__item { font-size: clamp(36px, 7vw, 120px); }
+.marquee__toggle[aria-pressed='true'] { color: var(--bone); border-color: var(--accent); }
