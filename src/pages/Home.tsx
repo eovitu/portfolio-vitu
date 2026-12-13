@@ -32,7 +32,7 @@ export function Home({ ready }: { ready: boolean }) {
       <ProcessRail />
 
       <section className="scene scene--signal services" data-scene="Serviços">
-        <h2 className="services__title">No que eu ajudo</h2>
+        <h2 className="services__title" data-reveal="line"><span className="line"><span>No que eu ajudo</span></span></h2>
         <ol className="services__list">
           {services.map((s) => (
             <li key={s.title} data-reveal="up">
@@ -129,7 +129,7 @@ function ProcessRail() {
   return (
     <section className="scene rail" ref={root} data-scene="Processo">
       <div className="rail__head">
-        <h2>Como eu trabalho</h2>
+        <h2 data-reveal="line"><span className="line"><span>Como eu trabalho</span></span></h2>
         <div className="rail__stages mono" aria-hidden="true">
           {process.map((p, i) => (
             <span key={p.n} className={i <= step ? 'is-on' : ''}>
