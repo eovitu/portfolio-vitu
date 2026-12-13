@@ -21,7 +21,6 @@ export function Nav() {
   const [open, setOpen] = useState(false);
   const [sound, setSound] = useState(false);
   const [scene, setScene] = useState({ i: 1, total: 1, name: '' });
-  const [toast, setToast] = useState(false);
   // o dock sai do caminho enquanto a pessoa desce e volta quando ela sobe ou para
   const [hideDock, setHideDock] = useState(false);
   // o topo some ao descer (para não cobrir o texto) e volta ao subir
@@ -107,11 +106,6 @@ export function Nav() {
     chime();
   }, [xp.tick]);
 
-  useEffect(() => {
-    const t = window.setTimeout(() => setToast(true), 4000);
-    return () => window.clearTimeout(t);
-  }, []);
-
   const toggleSound = () => {
     setSound((s) => {
       setAmbient(!s);
@@ -157,16 +151,8 @@ export function Nav() {
       </header>
 
       <div className={`dock ${hideDock && !open ? 'is-hidden' : ''} ${open ? 'dock--menu' : ''}`}>
-        {toast && !onContact && !open && (
-          <div className="glass dock__toast">
-            <span>Aberto a vagas e projetos freelance.</span>
-            <Link to="/contato" label="Contato" className="dock__toast-cta" onClick={() => setToast(false)}>
-              Falar agora
-            </Link>
-          </div>
-        )}
         <div className="dock__bar">
-          <Link to="/trabalhos" label="Trabalhos" className="glass dock__round" aria-label="Trabalhos">
+          <Link to="/trabalhos" label="Trabalhos" className="glass dock__round" aria-label="Trabalhos" data-magnetic>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <rect x="3" y="3" width="7" height="7" rx="2" />
               <rect x="14" y="3" width="7" height="7" rx="2" />
@@ -178,11 +164,12 @@ export function Nav() {
             to={onContact ? '/trabalhos' : '/contato'}
             label={onContact ? 'Trabalhos' : 'Contato'}
             className="dock__cta"
+            data-magnetic
             data-cursor="Oi!"
           >
             <Scramble>{onContact ? 'Ver os trabalhos' : 'Vamos conversar'}</Scramble>
           </Link>
-          <button className={`glass dock__round ${open ? 'is-open' : ''}`} onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="menu" aria-label={open ? 'Fechar menu' : 'Abrir menu'}>
+          <button data-magnetic className={`glass dock__round ${open ? 'is-open' : ''}`} onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="menu" aria-label={open ? 'Fechar menu' : 'Abrir menu'}>
             <span className="dock__burger" />
           </button>
         </div>

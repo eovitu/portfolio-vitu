@@ -224,7 +224,7 @@ export function Counter({ value, suffix }: { value: number; suffix: string }) {
 }
 
 /** Relógio de São Paulo, ao vivo. */
-export function Clock() {
+export function Clock({ bare = false }: { bare?: boolean }) {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 1000);
@@ -232,7 +232,8 @@ export function Clock() {
   }, []);
   return (
     <time>
-      {now.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })} em SP
+      {now.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })}
+      {bare ? '' : ' em SP'}
     </time>
   );
 }

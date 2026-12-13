@@ -1369,3 +1369,13 @@ button:hover > * > .roll .roll__track {
 .line { display: block; overflow: clip; padding-bottom: 0.08em; }
 .line > span { display: block; will-change: transform; }
 @media (prefers-reduced-motion: no-preference) { [data-reveal="line"] .line > span { transform: translateY(130%); } }
+
+/* placa atrás do texto do hero: os cartazes passam por baixo sem tirar o contraste */
+.hero__lead,
+.hero__aside {
+  background: var(--ink);
+  padding: 10px 14px;
+  margin: -10px -14px;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px rgba(237, 237, 235, 0.06), 0 18px 40px rgba(0, 0, 0, 0.55);
+}

@@ -90,7 +90,7 @@ function Hero({ ready }: { ready: boolean }) {
       <p className="hero__lead hero__fade">
         Victor Hugo Araujo.
         <br />
-        Back-end em São Paulo, <Clock />.
+        Back-end em São Paulo · <Clock bare />
       </p>
       <h1 className="hero__title">
         <SplitTitle text="VITU" play={ready} delay={0.05} />
