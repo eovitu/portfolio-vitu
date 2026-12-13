@@ -1394,3 +1394,11 @@ button:hover > * > .roll .roll__track {
 }
 .marquee--list .marquee__item { font-size: clamp(36px, 7vw, 120px); }
 .marquee__toggle[aria-pressed='true'] { color: var(--bone); border-color: var(--accent); }
+
+/* rodapé: links de contato juntos, hora e créditos numa linha secundária */
+.footer__row { gap: 10px 28px; font-size: 16px; }
+.footer__meta {
+  display: flex; flex-wrap: wrap; gap: 6px 24px; margin: -16px 0 0;
+  font-size: 12px; letter-spacing: 0.04em; color: var(--muted);
+}
+@media (max-width: 899px) { .footer__row { gap: 10px 22px; } }
