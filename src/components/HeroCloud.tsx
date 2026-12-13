@@ -211,19 +211,26 @@ export default function HeroCloud({ ready = true }: { ready?: boolean }) {
     const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
     io.observe(section);
     const t0 = performance.now();
+    let last = t0;
+    // fator de lerp calibrado a 60 Hz, corrigido pelo tempo real do quadro
+    let f60 = 1;
+    const lerpK = (f: number) => 1 - Math.pow(1 - f, f60);
 
     const loop = () => {
       raf = requestAnimationFrame(loop);
+      const now = performance.now();
+      f60 = Math.min(6, (now - last) / (1000 / 60));
+      last = now;
       if (!sized || !visible || document.hidden) return;
-      const t = reduce ? 0 : (performance.now() - t0) / 1000;
+      const t = reduce ? 0 : (now - t0) / 1000;
       // o anel se forma na primeira metade do scroll
       const p = Math.min(1, progress.v * 1.8);
       const ease = p * p * (3 - 2 * p);
       const spin = progress.v * Math.PI * 1.4 + t * 0.05;
       const R = mobile ? 1.7 : 2.6;
 
-      if (mouse.x < 5) smooth.lerp(mouse, 0.08);
-      else smooth.lerp(new Vector2(0, 0), 0.04);
+      if (mouse.x < 5) smooth.lerp(mouse, lerpK(0.08));
+      else smooth.lerp(new Vector2(0, 0), lerpK(0.04));
 
       // qual cartaz está sob o mouse
       let hit: Card | null = null;
@@ -247,9 +254,9 @@ export default function HeroCloud({ ready = true }: { ready?: boolean }) {
         const dy = tmp.y - mouse.y;
         const d = Math.hypot(dx * camera.aspect, dy);
         const force = mouse.x < 5 && c !== hovered ? Math.max(0, 1 - d / 0.55) : 0;
-        c.push.lerp(new Vector2((dx / (d || 1)) * force * 0.9, (dy / (d || 1)) * force * 0.9), 0.08);
+        c.push.lerp(new Vector2((dx / (d || 1)) * force * 0.9, (dy / (d || 1)) * force * 0.9), lerpK(0.08));
         if (!Number.isFinite(c.push.x + c.push.y)) c.push.set(0, 0);
-        c.hover += ((c === hovered ? 1 : 0) - c.hover) * 0.12;
+        c.hover += ((c === hovered ? 1 : 0) - c.hover) * lerpK(0.12);
 
         const float = Math.sin(t * 0.7 + c.phase) * 0.12;
         const cx = c.cloud.x + c.push.x - smooth.x * (0.25 + c.cloud.z * 0.05);
