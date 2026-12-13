@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { process, projects, services } from '../data/projects';
 import { ProjectStack } from '../components/Scenes';
+import { Marquee } from '../components/Marquee';
 import { Clock, Keyed, Scramble, SplitTitle, Words } from '../components/ui';
 import { Link } from '../lib/router';
 import { gsap, prefersReduced, whenRevealed } from '../lib/motion';
@@ -23,6 +24,8 @@ export function Home({ ready }: { ready: boolean }) {
         />
         <span className="intro__sign">Vitu</span>
       </section>
+
+      <Marquee />
 
       <ProjectStack projects={projects} />
 

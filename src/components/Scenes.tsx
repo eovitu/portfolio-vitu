@@ -73,6 +73,33 @@ export function ProjectStack({ projects }: { projects: Project[] }) {
           { scale: 1, ease: 'none', scrollTrigger: { trigger: panel, start: 'top bottom', end: 'top top', scrub: true } },
         );
       });
+      // profundidade com o mouse: a arte vai para um lado, o texto para o outro
+      if (matchMedia('(pointer: fine)').matches) {
+        panels.forEach((panel) => {
+          const inner = panel.querySelector<HTMLElement>('.stack__inner')!;
+          const art = panel.querySelector('.cover__art');
+          const text = panel.querySelector('.stack__text');
+          const ax = gsap.quickTo(art, 'x', { duration: 1.2, ease: 'power3.out' });
+          const ay = gsap.quickTo(art, 'y', { duration: 1.2, ease: 'power3.out' });
+          const tx = gsap.quickTo(text, 'x', { duration: 1, ease: 'power3.out' });
+          const ty = gsap.quickTo(text, 'y', { duration: 1, ease: 'power3.out' });
+          inner.addEventListener('pointermove', (e) => {
+            const r = inner.getBoundingClientRect();
+            const nx = (e.clientX - r.left) / r.width - 0.5;
+            const ny = (e.clientY - r.top) / r.height - 0.5;
+            ax(-nx * 60);
+            ay(-ny * 40);
+            tx(nx * 18);
+            ty(ny * 10);
+          });
+          inner.addEventListener('pointerleave', () => {
+            ax(0);
+            ay(0);
+            tx(0);
+            ty(0);
+          });
+        });
+      }
     }, root);
     return () => ctx.revert();
   }, [projects]);
