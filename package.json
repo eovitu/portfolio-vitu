@@ -2,7 +2,7 @@
   "name": "singularity-portfolio",
   "version": "1.0.0",
   "type": "module",
-  "description": "Victor Hugo's English-language portfolio: backend engineering case studies with a progressive Three.js identity layer.",
+  "description": "Victor Hugo's portfolio: back-end engineering, loader, page transitions and a WebGL hero.",
   "author": "Victor Hugo <eovitu7@gmail.com>",
   "license": "MIT",
   "homepage": "https://github.com/eovitu/portfolio-vitu#readme",
@@ -27,7 +27,7 @@
   ],
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && vite build --ssr scripts/entry-server.jsx --outDir dist-ssr && node --experimental-strip-types scripts/generate-route-html.mjs && node --experimental-strip-types scripts/check-prerender.mjs",
+    "build": "tsc --noEmit && vite build && node --experimental-strip-types scripts/prerender.mjs",
     "preview": "vite preview",
     "test": "node --experimental-strip-types --test \"src/**/*.test.mjs\"",
     "typecheck": "tsc --noEmit",
@@ -37,6 +37,8 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
+    "@fontsource-variable/inter-tight": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
     "@phosphor-icons/react": "^2.1.10",
     "@react-three/fiber": "^8.17.10",
     "@vercel/analytics": "^2.0.1",

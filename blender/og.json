@@ -1,0 +1,52 @@
+[
+  {
+    "slug": "home",
+    "name": "Vitu",
+    "color": "#0B0B0B",
+    "ink": "#EDEDEB",
+    "face": "#EDEDEB",
+    "tagline": "Desenvolvedor back-end em São Paulo. Java, Spring Boot, PostgreSQL e React Native."
+  },
+  {
+    "slug": "emprega-co",
+    "name": "Emprega.co",
+    "color": "#EDEDEB",
+    "ink": "#0B0B0B",
+    "tagline": "Um app que leva a contratação das favelas do anúncio da vaga ao contrato pago."
+  },
+  {
+    "slug": "doces-da-pati",
+    "name": "Doces da Pati",
+    "color": "#1C1C1C",
+    "ink": "#EDEDEB",
+    "tagline": "A vitrine de uma doceria de bairro que vira pedido no WhatsApp."
+  },
+  {
+    "slug": "torneio-pebolim",
+    "name": "Torneio Pebolim",
+    "color": "#D4D4D1",
+    "ink": "#0B0B0B",
+    "tagline": "Campeonatos de pebolim com placar ao vivo, tabela e chave montadas sozinhas."
+  },
+  {
+    "slug": "wordbomb-helper",
+    "name": "WordBomb Helper",
+    "color": "#2A2A2A",
+    "ink": "#EDEDEB",
+    "tagline": "Lê a tela de uma partida de WordBomb e sugere uma palavra antes do tempo acabar."
+  },
+  {
+    "slug": "viudes-pratas",
+    "name": "Viudes Pratas",
+    "color": "#BDBDB9",
+    "ink": "#0B0B0B",
+    "tagline": "Uma vitrine editorial de joias em prata, com a peça em 3D girando na rolagem."
+  },
+  {
+    "slug": "atlas",
+    "name": "Atlas",
+    "color": "#111111",
+    "ink": "#EDEDEB",
+    "tagline": "App para descobrir cidades e ver o clima antes de viajar."
+  }
+]
