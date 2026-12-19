@@ -54,14 +54,13 @@ export function ProjectStack({ projects }: { projects: Project[] }) {
 
   useEffect(() => {
     if (prefersReduced()) return;
-    const off: (() => void)[] = [];
     const ctx = gsap.context(() => {
       const panels = gsap.utils.toArray<HTMLElement>('.stack__panel');
       panels.forEach((panel, i) => {
         if (i === panels.length - 1) return;
         gsap.to(panel.querySelector('.stack__inner'), {
           scale: 0.88,
-          opacity: 0.35,
+          '--shade': 0.65,
           borderRadius: 28,
           ease: 'none',
           scrollTrigger: { trigger: panels[i + 1], start: 'top bottom', end: 'top top', scrub: true },
@@ -74,44 +73,8 @@ export function ProjectStack({ projects }: { projects: Project[] }) {
           { scale: 1, ease: 'none', scrollTrigger: { trigger: panel, start: 'top bottom', end: 'top top', scrub: true } },
         );
       });
-      // profundidade com o mouse: a arte vai para um lado, o texto para o outro
-      if (matchMedia('(pointer: fine)').matches) {
-        panels.forEach((panel) => {
-          const inner = panel.querySelector<HTMLElement>('.stack__inner')!;
-          const art = panel.querySelector('.cover__art');
-          const text = panel.querySelector('.stack__text');
-          const ax = gsap.quickTo(art, 'x', { duration: 1.2, ease: 'power3.out' });
-          const ay = gsap.quickTo(art, 'y', { duration: 1.2, ease: 'power3.out' });
-          const tx = gsap.quickTo(text, 'x', { duration: 1, ease: 'power3.out' });
-          const ty = gsap.quickTo(text, 'y', { duration: 1, ease: 'power3.out' });
-          const onMove = (e: PointerEvent) => {
-            const r = inner.getBoundingClientRect();
-            const nx = (e.clientX - r.left) / r.width - 0.5;
-            const ny = (e.clientY - r.top) / r.height - 0.5;
-            ax(-nx * 60);
-            ay(-ny * 40);
-            tx(nx * 18);
-            ty(ny * 10);
-          };
-          const onLeave = () => {
-            ax(0);
-            ay(0);
-            tx(0);
-            ty(0);
-          };
-          inner.addEventListener('pointermove', onMove);
-          inner.addEventListener('pointerleave', onLeave);
-          off.push(() => {
-            inner.removeEventListener('pointermove', onMove);
-            inner.removeEventListener('pointerleave', onLeave);
-          });
-        });
-      }
     }, root);
-    return () => {
-      off.forEach((f) => f());
-      ctx.revert();
-    };
+    return () => ctx.revert();
   }, [projects]);
 
   return (

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import {
   CanvasTexture,
+  type Intersection,
   Mesh,
   MeshBasicMaterial,
   PerspectiveCamera,
@@ -14,7 +15,7 @@ import {
 } from 'three';
 import { projects, type Project } from '../data/projects';
 import { useRouter } from '../lib/router';
-import { ScrollTrigger, whenRevealed } from '../lib/motion';
+import { whenRevealed } from '../lib/motion';
 
 const CW = 520;
 const CH = 680;
@@ -82,7 +83,7 @@ interface Card {
  * A hero da home: os projetos de verdade flutuando como cartazes em 3D.
  * O mouse empurra os cartazes; ao rolar, eles se juntam num anel que gira.
  */
-export default function HeroCloud({ ready = true }: { ready?: boolean }) {
+export default function HeroCloud({ ready = true, progress }: { ready?: boolean; progress: { v: number } }) {
   const host = useRef<HTMLDivElement>(null);
   // instante em que a abertura terminou; os cartazes entram voando a partir daí
   const introAt = useRef<number | null>(null);
@@ -107,7 +108,6 @@ export default function HeroCloud({ ready = true }: { ready?: boolean }) {
     } catch {
       return;
     }
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
     el.appendChild(renderer.domElement);
 
     const scene = new Scene();
@@ -116,23 +116,22 @@ export default function HeroCloud({ ready = true }: { ready?: boolean }) {
 
     const fine = matchMedia('(pointer: fine)').matches;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let mobile = innerWidth < 768;
+    let mobile = false;
+    let count = projects.length;
+    let radius = 0;
+    let scale = 0;
+    let lift = 0;
 
     // dois cartazes por projeto, um perto e um mais ao fundo, para a nuvem ter profundidade
-    const list = mobile ? projects : [...projects, ...projects];
+    const list = [...projects, ...projects];
     const geo = new PlaneGeometry(1.3, 1.7);
     const textures = projects.map((p, i) => poster(p, i));
     // versão azul do cartaz, para quando o mouse está em cima
     const accents = projects.map((p, i) => poster(p, i, true));
-    const backMat = new MeshBasicMaterial({ color: '#2a2a2a' });
     const cards: Card[] = list.map((p, i) => {
       const idx = i % projects.length;
       const far = i >= projects.length;
       const mesh = new Mesh(geo, new MeshBasicMaterial({ map: textures[idx], transparent: true }));
-      // verso liso, para o texto não aparecer espelhado quando o anel gira
-      const back = new Mesh(geo, backMat);
-      back.rotation.y = Math.PI;
-      mesh.add(back);
       mesh.scale.setScalar(far ? 0.72 : 1);
       scene.add(mesh);
       return {
@@ -152,10 +151,10 @@ export default function HeroCloud({ ready = true }: { ready?: boolean }) {
       const halfW = halfH * camera.aspect;
       cards.forEach((c, i) => {
         const far = i >= projects.length;
-        const a = (i / cards.length) * Math.PI * 2 + rand(i + 1) * 0.5;
+        const a = (i / count) * Math.PI * 2 + rand(i + 1) * 0.5;
         const rx = halfW * (mobile ? 0.7 : far ? 0.86 : 0.72);
-        const ry = halfH * (mobile ? 0.34 : far ? 0.7 : 0.56);
-        c.cloud.set(Math.cos(a) * rx, Math.sin(a) * ry + (mobile ? 0.05 : 0.15), far ? -3 - rand(i + 7) * 2 : rand(i + 9) * 1.2);
+        const ry = halfH * (mobile ? 0.22 : far ? 0.7 : 0.56);
+        c.cloud.set(Math.cos(a) * rx, Math.sin(a) * ry + (mobile ? 0.48 : 0.15), far ? -3 - rand(i + 7) * 2 : rand(i + 9) * 1.2);
         c.cloudRot.set((rand(i + 11) - 0.5) * 0.5, (rand(i + 13) - 0.5) * 0.9, (rand(i + 17) - 0.5) * 0.4);
         if (mobile) c.mesh.scale.setScalar(0.6);
       });
@@ -167,8 +166,15 @@ export default function HeroCloud({ ready = true }: { ready?: boolean }) {
       const h = section.clientHeight;
       if (!w || !h) return;
       sized = true;
-      mobile = innerWidth < 768;
-      renderer.setSize(w, h, false);
+      mobile = w < 768 || w < h;
+      count = mobile ? projects.length : cards.length;
+      cards.forEach((c, i) => { if (i >= count) c.mesh.visible = false; });
+      // Limita o custo em telas 4K e reserva espaço para os controles inferiores.
+      renderer.setDrawingBufferSize(w, h, Math.min(devicePixelRatio, 1.75, Math.sqrt(3600000 / (w * h))));
+      const aspect = w / h;
+      scale = Math.min(mobile ? 0.68 : 0.79, aspect * 1.17);
+      radius = Math.min(5.6, aspect * 3.07 - scale * 0.8);
+      lift = Math.min(0.84, (w > 900 && h > 680 ? 155 : 94) * 3.15 / h);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       layout();
@@ -177,68 +183,80 @@ export default function HeroCloud({ ready = true }: { ready?: boolean }) {
     const ro = new ResizeObserver(resize);
     ro.observe(section);
 
-    // progresso do scroll pela hero: 0 no topo, 1 quando ela sai
-    const progress = { v: 0 };
-    const st = ScrollTrigger.create({
-      trigger: section,
-      start: 'top top',
-      end: () => `+=${innerHeight}`,
-      onUpdate: (s) => (progress.v = s.progress),
-    });
-
     const mouse = new Vector2(9, 9);
     const smooth = new Vector2(0, 0);
     const ray = new Raycaster();
     let hovered: Card | null = null;
-    const onMove = (e: PointerEvent) => {
+    const meshes = cards.map((c) => c.mesh);
+    const compactMeshes = meshes.slice(0, projects.length);
+    const hits: Intersection[] = [];
+    const pick = (point: Vector2) => {
+      if (Math.abs(point.x) > 1 || Math.abs(point.y) > 1) return null;
+      ray.setFromCamera(point, camera);
+      hits.length = 0;
+      ray.intersectObjects(mobile ? compactMeshes : meshes, false, hits);
+      return cards.find((c) => c.mesh.visible && c.mesh === hits[0]?.object) ?? null;
+    };
+    const point = new Vector2();
+    const locate = (x: number, y: number) => {
       const r = el.getBoundingClientRect();
-      mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      return point.set(((x - r.left) / r.width) * 2 - 1, 1 - ((y - r.top) / r.height) * 2);
     };
-    const onLeave = () => mouse.set(9, 9);
+    const blocked = (e: Event) => (e.target as Element).closest('a, button');
+    let pointer: PointerEvent | null = null;
+    const onMove = (e: PointerEvent) => {
+      pointer = e.pointerType === 'touch' || blocked(e) ? null : e;
+    };
+    const onLeave = () => { pointer = null; };
+    // Guarda o cartaz visto no início do clique, mesmo se o anel girar.
+    let pressed: { card: Card; x: number; y: number } | null = null;
+    const cancel = () => { pressed = null; };
+    const onDown = (e: PointerEvent) => {
+      const card = e.isPrimary && e.button === 0 && !blocked(e) && pick(locate(e.clientX, e.clientY));
+      pressed = card ? { card, x: e.clientX, y: e.clientY } : null;
+    };
     const onClick = (e: MouseEvent) => {
-      if (!hovered || (e.target as HTMLElement).closest('a, button')) return;
-      navigate(`/trabalhos/${hovered.slug}`, projects.find((p) => p.slug === hovered!.slug)?.name);
+      const start = pressed;
+      cancel();
+      if (!start || blocked(e) || Math.hypot(start.x - e.clientX, start.y - e.clientY) > 9) return;
+      const { slug } = start.card;
+      navigate(`/trabalhos/${slug}`, projects.find((p) => p.slug === slug)?.name);
     };
-    if (fine) {
-      section.addEventListener('pointermove', onMove);
-      section.addEventListener('pointerleave', onLeave);
-      section.addEventListener('click', onClick);
-    }
+    section.addEventListener('pointermove', onMove);
+    section.addEventListener('pointerleave', onLeave);
+    section.addEventListener('pointerdown', onDown);
+    section.addEventListener('pointercancel', cancel);
+    section.addEventListener('click', onClick);
 
+    const zero = new Vector2();
+    const push = new Vector2();
     const tmp = new Vector3();
     let raf = 0;
     let visible = true;
-    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
-    io.observe(section);
-    const t0 = performance.now();
-    let last = t0;
-    // fator de lerp calibrado a 60 Hz, corrigido pelo tempo real do quadro
-    let f60 = 1;
-    const lerpK = (f: number) => 1 - Math.pow(1 - f, f60);
 
+    let previous = performance.now();
+    let t = 0;
+    let scroll = progress.v;
+    let phase = 0;
+    let speed = 0.32;
     const loop = () => {
       raf = requestAnimationFrame(loop);
-      const now = performance.now();
-      f60 = Math.min(6, (now - last) / (1000 / 60));
-      last = now;
       if (!sized || !visible || document.hidden) return;
-      const t = reduce ? 0 : (now - t0) / 1000;
-      // o anel se forma na primeira metade do scroll
-      const p = Math.min(1, progress.v * 1.8);
+      const now = performance.now();
+      const dt = Math.min(0.05, (now - previous) / 1000);
+      previous = now;
+      if (!reduce) t += dt;
+      scroll += (progress.v - scroll) * (reduce ? 1 : 1 - Math.exp(-14 * dt));
+      const p = Math.min(1, scroll * 2.2);
       const ease = p * p * (3 - 2 * p);
-      const spin = progress.v * Math.PI * 1.4 + t * 0.05;
-      const R = mobile ? 1.7 : 2.6;
 
-      if (mouse.x < 5) smooth.lerp(mouse, lerpK(0.08));
-      else smooth.lerp(new Vector2(0, 0), lerpK(0.04));
-
-      // qual cartaz está sob o mouse
-      let hit: Card | null = null;
-      if (fine && mouse.x < 5 && ease < 0.5) {
-        ray.setFromCamera(mouse, camera);
-        const found = ray.intersectObjects(cards.map((c) => c.mesh))[0];
-        hit = cards.find((c) => c.mesh === found?.object) ?? null;
-      }
+      if (pointer) mouse.copy(locate(pointer.clientX, pointer.clientY));
+      else mouse.set(9, 9);
+      smooth.lerp(pointer ? mouse : zero, pointer ? 0.08 : 0.04);
+      const hit = fine && pointer ? pick(mouse) : null;
+      speed += ((hit ? 0.065 : 0.32) - speed) * (1 - Math.exp(-9 * dt));
+      if (!reduce) phase += dt * speed * ease;
+      const spin = scroll * Math.PI * 1.15 + phase;
       if (hit !== hovered) {
         if (hovered) (hovered.mesh.material as MeshBasicMaterial).map = textures[cards.indexOf(hovered) % projects.length];
         if (hit) (hit.mesh.material as MeshBasicMaterial).map = accents[cards.indexOf(hit) % projects.length];
@@ -248,43 +266,47 @@ export default function HeroCloud({ ready = true }: { ready?: boolean }) {
       }
 
       cards.forEach((c, i) => {
+        if (i >= count) return;
         // empurrão: o cartaz foge do mouse em tela
-        tmp.copy(c.mesh.position).project(camera);
-        const dx = tmp.x - mouse.x;
-        const dy = tmp.y - mouse.y;
-        const d = Math.hypot(dx * camera.aspect, dy);
-        const force = mouse.x < 5 && c !== hovered ? Math.max(0, 1 - d / 0.55) : 0;
-        c.push.lerp(new Vector2((dx / (d || 1)) * force * 0.9, (dy / (d || 1)) * force * 0.9), lerpK(0.08));
+        if (pointer && ease < 1 && c !== hovered) {
+          tmp.copy(c.mesh.position).project(camera);
+          const dx = tmp.x - mouse.x;
+          const dy = tmp.y - mouse.y;
+          const d = Math.hypot(dx * camera.aspect, dy);
+          const force = Math.max(0, 1 - d / 0.55) * 0.9 / (d || 1);
+          c.push.lerp(push.set(dx * force, dy * force), 0.08);
+        } else c.push.lerp(zero, 0.08);
         if (!Number.isFinite(c.push.x + c.push.y)) c.push.set(0, 0);
-        c.hover += ((c === hovered ? 1 : 0) - c.hover) * lerpK(0.12);
+        c.hover += ((c === hovered ? 1 : 0) - c.hover) * 0.12;
 
         const float = Math.sin(t * 0.7 + c.phase) * 0.12;
         const cx = c.cloud.x + c.push.x - smooth.x * (0.25 + c.cloud.z * 0.05);
         const cy = c.cloud.y + c.push.y + float - smooth.y * 0.2;
-        const a = (i / cards.length) * Math.PI * 2 + spin;
-        const rx = Math.sin(a) * R;
-        const rz = Math.cos(a) * R - 1.5;
-        const ry = (i % 2 ? 0.25 : -0.25) * (mobile ? 0 : 1) + (mobile ? 0.3 : -0.1);
+        const a = (i / count) * Math.PI * 2 + spin;
+        const rx = Math.sin(a) * radius;
+        const depth = Math.cos(a);
+        const rz = depth * 2.5 - 1.5;
+        const ry = lift - depth * (mobile ? 1.48 : 1.25) + Math.sin(a) * 0.25;
 
         c.mesh.position.set(
           cx + (rx - cx) * ease,
           cy + (ry - cy) * ease,
-          c.cloud.z + c.hover * 1.2 + (rz - c.cloud.z) * ease,
+          c.cloud.z + c.hover * (1.2 - ease) + (rz - c.cloud.z) * ease,
         );
         c.mesh.rotation.set(
           (c.cloudRot.x + Math.sin(t * 0.5 + c.phase) * 0.08) * (1 - c.hover) * (1 - ease) + smooth.y * 0.15,
-          (c.cloudRot.y - smooth.x * 0.3) * (1 - c.hover) * (1 - ease) + a * ease,
+          (c.cloudRot.y - smooth.x * 0.3) * (1 - c.hover) * (1 - ease) - Math.sin(a) * 0.54 * ease * (1 - c.hover),
           c.cloudRot.z * (1 - c.hover) * (1 - ease),
         );
-        const base = mobile ? 0.6 : i >= projects.length ? 0.6 : 0.82;
+        const base = mobile ? Math.min(0.54, camera.aspect * 0.94) : i >= projects.length ? 0.6 : 0.82;
         // entrada: cada cartaz vem do fundo, um depois do outro
-        const since = introAt.current === null ? -1 : performance.now() - introAt.current - 200 - i * 90;
+        const since = introAt.current === null ? -1 : now - introAt.current - 200 - i * 90;
         const k = reduce ? 1 : Math.min(1, Math.max(0, since / 1900));
         const e = 1 - Math.pow(1 - k, 4);
         c.mesh.position.z -= (1 - e) * 16;
         c.mesh.rotation.z += (1 - e) * (i % 2 ? 0.9 : -0.9);
         c.mesh.visible = k > 0;
-        c.mesh.scale.setScalar(base * (1 + c.hover * 0.12));
+        c.mesh.scale.setScalar((base + (scale - base) * ease) * (1 + c.hover * 0.12));
       });
 
       renderer.render(scene, camera);
@@ -302,25 +324,31 @@ export default function HeroCloud({ ready = true }: { ready?: boolean }) {
     // hover e o primeiro scroll não engasgarem
     [...textures, ...accents].forEach((tx) => renderer.initTexture(tx));
     renderer.compile(scene, camera);
-    loop();
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      cancelAnimationFrame(raf);
+      if (visible) loop();
+    });
+    io.observe(section);
 
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();
-      st.kill();
       section.removeEventListener('pointermove', onMove);
       section.removeEventListener('pointerleave', onLeave);
+      section.removeEventListener('pointerdown', onDown);
+      section.removeEventListener('pointercancel', cancel);
       section.removeEventListener('click', onClick);
       section.style.cursor = '';
       geo.dispose();
-      backMat.dispose();
+      section.classList.remove('is-card');
       [...textures, ...accents].forEach((tx) => tx.dispose());
       cards.forEach((c) => (c.mesh.material as MeshBasicMaterial).dispose());
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [navigate]);
+  }, [navigate, progress]);
 
   return <div className="hero__canvas" ref={host} aria-hidden="true" />;
 }

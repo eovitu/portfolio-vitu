@@ -314,19 +314,20 @@ export const Clipboard3D = forwardRef<ClipboardHandle, { note: Note; onFieldClic
       io.observe(el);
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       let raf = 0;
-      let lastDraw = '';
+      let lastDraw: Note | null = null;
+      let lastCaret = false;
       const t0 = performance.now();
       const loop = () => {
         raf = requestAnimationFrame(loop);
         if (document.hidden || !onScreen) return;
         const t = (performance.now() - t0) / 1000;
-        const caretOn = Math.floor(t * 2) % 2 === 0;
         const n = noteRef.current;
-        const sig = JSON.stringify(n) + caretOn;
-        if (sig !== lastDraw) {
+        const caretOn = !!n.active && Math.floor(t * 2) % 2 === 0;
+        if (n !== lastDraw || caretOn !== lastCaret) {
           drawPaper(ctx, n, caretOn);
           tex.needsUpdate = true;
-          lastDraw = sig;
+          lastDraw = n;
+          lastCaret = caretOn;
         }
         if (!drag) {
           // inércia e depois encaixa de frente ou de costas
@@ -348,7 +349,7 @@ export const Clipboard3D = forwardRef<ClipboardHandle, { note: Note; onFieldClic
       };
       // espera as fontes para o texto do papel sair certo
       document.fonts.ready.then(() => {
-        lastDraw = '';
+        lastDraw = null;
       });
       loop();
 

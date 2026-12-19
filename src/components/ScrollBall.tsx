@@ -47,6 +47,7 @@ export default function ScrollBall() {
   useEffect(() => {
     const railEl = rail.current!;
     const ballEl = ball.current!;
+    let disposed = false;
     let renderer: WebGLRenderer;
     try {
       renderer = new WebGLRenderer({ antialias: true, alpha: true });
@@ -74,7 +75,9 @@ export default function ScrollBall() {
         });
         m.scale.setScalar(2.6);
         m.rotation.x = Math.PI / 2;
+        if (disposed) return;
         coin.add(m);
+        update();
       });
       scene.add(coin, new AmbientLight('#ffffff', 0.4));
       const key = new DirectionalLight('#ffffff', 2);
@@ -87,12 +90,10 @@ export default function ScrollBall() {
     let lastY = window.scrollY;
     let spin = 0;
     let dragging = false;
-    let raf = 0;
     let drawn = NaN;
     let drawnKids = -1;
 
-    const loop = () => {
-      raf = requestAnimationFrame(loop);
+    const update = () => {
       const y = window.scrollY;
       const p = Math.min(1, Math.max(0, y / maxScroll()));
       ballEl.style.transform = `translate3d(0, ${p * travel()}px, 0)`;
@@ -107,7 +108,12 @@ export default function ScrollBall() {
         renderer.render(scene, camera);
       }
     };
-    loop();
+    const ro = new ResizeObserver(update);
+    ro.observe(document.body);
+    ro.observe(railEl);
+    window.addEventListener('scroll', update, { passive: true });
+    document.addEventListener('visibilitychange', update);
+    update();
 
     const toPos = (clientY: number) => {
       const r = railEl.getBoundingClientRect();
@@ -131,7 +137,10 @@ export default function ScrollBall() {
     railEl.addEventListener('pointercancel', up);
 
     return () => {
-      cancelAnimationFrame(raf);
+      disposed = true;
+      ro.disconnect();
+      window.removeEventListener('scroll', update);
+      document.removeEventListener('visibilitychange', update);
       railEl.removeEventListener('pointerdown', down);
       railEl.removeEventListener('pointermove', move);
       railEl.removeEventListener('pointerup', up);

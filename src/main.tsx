@@ -1,4 +1,3 @@
-import { initMagnetic } from './lib/magnetic';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/inter-tight';
@@ -15,5 +14,3 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 );
-
-initMagnetic();
