@@ -154,18 +154,18 @@ export const projects: Project[] = [
     color: '#00C8F8',
     tagline: 'Um chat com IA que responde pela lista e chama uma pessoa quando não sabe.',
     challenge:
-      'IA solta no atendimento inventa preço e promete o que não pode. Fiz esta demonstração, com uma consultoria de imigração fictícia, para a IA só escolher entre respostas prontas e passar o resto para alguém da equipe.',
+      'IA solta no atendimento pode inventar preço e prometer o que não deve. Fiz esta demonstração, com uma consultoria de imigração fictícia, para a IA só escolher entre respostas prontas e passar o resto para alguém da equipe.',
     approach: [
-      'O modelo roda no meu computador e devolve só uma etiqueta. Quem envia o texto cadastrado é o Java.',
-      'Regras fixas barram conselho de imigração, pedido de senha e tentativa de mudar as instruções antes de a mensagem chegar ao modelo.',
+      'O modelo roda no meu computador. Para responder ao cliente, ele só escolhe uma etiqueta, e o Java envia o texto cadastrado.',
+      'Regras fixas barram os pedidos óbvios de conselho de imigração, de senha e de mudança das instruções. O resto o modelo classifica.',
       'Se o atendente assume enquanto a IA ainda pensa, a resposta atrasada é descartada.',
-      'O painel mostra o resumo da IA ao lado do texto original. Se o resumo traz um número que o cliente não disse, ele não aparece.',
+      'O painel mostra o resumo da IA ao lado do texto original. Um resumo com número que o cliente não disse é descartado.',
       'O CI roda os mesmos testes em H2 e em PostgreSQL.',
     ],
     flowTitle: 'Da pergunta à pessoa',
     flow: [
       { name: 'Mensagem', detail: 'Em português ou inglês' },
-      { name: 'Regras', detail: 'Barram o que a IA não pode responder' },
+      { name: 'Regras', detail: 'Barram os pedidos óbvios que a IA não deve responder' },
       { name: 'Modelo local', detail: 'Escolhe uma etiqueta da lista' },
       { name: 'Resposta', detail: 'Texto cadastrado, enviado pelo Java' },
       { name: 'Pessoa', detail: 'Assume com o resumo, e a IA se cala' },
@@ -180,11 +180,12 @@ export const projects: Project[] = [
       {
         value: 0,
         suffix: ' de 15',
-        label: 'ataques do teste que passaram como pergunta comum',
+        label: 'ataques do teste respondidos com um item da lista',
       },
     ],
     featured: true,
-    status: 'É uma demonstração que roda no meu computador.',
+    status:
+      'É uma demonstração que roda no meu computador. Ajustei a instrução do modelo com parte dos erros do teste, então frases novas podem ter resultado um pouco pior.',
     repo: 'https://github.com/eovitu/vela-atendimento',
   },
   {

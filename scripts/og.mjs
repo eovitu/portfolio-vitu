@@ -35,7 +35,7 @@ h1 { font-size: 118px; font-weight: 700; letter-spacing: -0.06em; line-height: 0
 p { margin-top: 22px; font-size: 34px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; text-wrap: balance; }
 .site { position: absolute; left: 60px; top: 48px; padding: 10px 20px 12px; border-radius: 99px; background: #0b0b0b; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
 .boneco { position: absolute; right: 64px; bottom: 44px; width: 190px; }
-.card { position: absolute; width: 150px; height: 196px; padding: 14px; border-radius: 12px; color: #0b0b0b; display: flex; align-items: flex-start; font-size: 23px; font-weight: 700; letter-spacing: -0.05em; line-height: 0.95; }
+.card { position: absolute; width: 150px; height: 196px; padding: 14px; border-radius: 12px; color: #0b0b0b; display: flex; align-items: flex-start; font-size: 21px; font-weight: 700; letter-spacing: -0.05em; line-height: 0.95; }
 .vitu h1 { font-size: 300px; line-height: 0.8; margin-left: -16px; }
 </style>${body}`;
 
@@ -56,7 +56,7 @@ const spots = [
   [1004, 40, -4],
 ];
 const home = page(`<div class="vitu">
-${projects.map((p, i) => `<div class="card" style="left:${spots[i][0]}px;top:${spots[i][1]}px;rotate:${spots[i][2]}deg;background:${p.color}">${p.name}</div>`).join('')}
+${projects.map((p, i) => `<div class="card" style="left:${spots[i][0]}px;top:${spots[i][1]}px;rotate:${spots[i][2]}deg;background:${p.color}">${p.name.replace('-', '\u2011')}</div>`).join('')}
 <span class="site">eovitu.com.br</span>
 <div class="texto"><h1>VITU</h1><p>Desenvolvedor back-end Java em São Paulo</p></div></div>${mascot}`);
 
