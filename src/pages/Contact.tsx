@@ -1,13 +1,7 @@
-import {
-  lazy,
-  Suspense,
-  useRef,
-  useState,
-  type FormEvent,
-  type KeyboardEvent,
-} from 'react';
+import { lazy, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { profile } from '../data/projects';
 import type { ClipboardHandle, Field, Note } from '../components/Clipboard3D';
+import { Lazy } from '../components/Lazy';
 import { Magnetic, Scramble, SplitTitle } from '../components/ui';
 import { useReveals } from '../lib/useReveals';
 
@@ -96,9 +90,12 @@ export function Contact() {
         </div>
 
         <form className="contact__board" onSubmit={submit}>
-          <Suspense fallback={<div className="clip3d" />}>
+          <Lazy
+            loading={<div className="clip3d" />}
+            failed={<div className="clip3d clip3d--off" />}
+          >
             <Clipboard3D ref={board} note={note} onFieldClick={focus} />
-          </Suspense>
+          </Lazy>
 
           {/* Campos reais: ficam invisíveis, mas recebem o teclado e o leitor de tela. */}
           <div className="contact__fields">

@@ -1,5 +1,6 @@
-import { lazy, Suspense, useEffect, useRef } from 'react';
+import { lazy, useEffect, useRef } from 'react';
 import { featured, profile, services } from '../data/projects';
+import { Lazy } from '../components/Lazy';
 import { ProcessRail } from '../components/ProcessRail';
 import { ProjectStage } from '../components/Scenes';
 import { Clock, Keyed, Scramble, SplitTitle, Words } from '../components/ui';
@@ -91,9 +92,9 @@ function Hero({ ready }: { ready: boolean }) {
 
   return (
     <section className="scene hero" ref={root} data-scene="Início">
-      <Suspense fallback={<div className="hero__canvas hero__canvas--fallback" />}>
+      <Lazy loading={<div className="hero__canvas hero__canvas--fallback" />}>
         <HeroCloud progress={orbit.current} ready={ready} />
-      </Suspense>
+      </Lazy>
       <p className="hero__lead hero__fade">
         Victor Hugo Araujo.
         <br />
