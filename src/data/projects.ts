@@ -95,7 +95,11 @@ export const projects: Project[] = [
     metrics: [
       { value: 7, suffix: '', label: 'etapas da contratação no mesmo app' },
       { value: 5, suffix: '', label: 'estudantes no time, no TCC do SENAI' },
-      { value: 2, suffix: '', label: 'ambientes: homologação no Azure e produção na AWS' },
+      {
+        value: 1,
+        suffix: '',
+        label: 'ambiente no ar: homologação no Azure. A produção na AWS está em preparação',
+      },
     ],
     featured: true,
     status: 'A versão 1 está pronta e aguarda publicação nas lojas. O código é privado.',
