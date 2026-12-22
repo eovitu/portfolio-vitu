@@ -413,7 +413,7 @@ export const process = [
 ];
 
 export const about =
-  'Terminei o técnico em Desenvolvimento de Sistemas no SENAI Suíço-Brasileira e construo APIs em Java e Spring Boot. Lidero o time do app da Emprega.co como voluntário, já entreguei uma loja para uma doceria e gosto de teste que pega o problema antes do usuário.';
+  'Sou Victor Hugo Araujo, o eovitu, desenvolvedor back-end Java em São Paulo. Terminei o técnico em Desenvolvimento de Sistemas no SENAI Suíço-Brasileira e construo APIs em Java e Spring Boot. Lidero o time do app da Emprega.co como voluntário, já entreguei uma loja para uma doceria e gosto de teste que pega o problema antes do usuário.';
 
 export const stack = [
   'Java',

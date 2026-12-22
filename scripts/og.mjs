@@ -36,6 +36,9 @@ p { margin-top: 22px; font-size: 34px; font-weight: 500; letter-spacing: -0.02em
 .site { position: absolute; left: 60px; top: 48px; padding: 10px 20px 12px; border-radius: 99px; background: #0b0b0b; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
 .boneco { position: absolute; right: 64px; bottom: 44px; width: 190px; }
 .card { position: absolute; width: 150px; height: 196px; padding: 14px; border-radius: 12px; color: #0b0b0b; display: flex; align-items: flex-start; font-size: 21px; font-weight: 700; letter-spacing: -0.05em; line-height: 0.95; }
+.quadrada { width: 1200px; height: 1200px; position: relative; background: #0b0b0b; }
+.quadrada h1 { position: absolute; left: 60px; bottom: 96px; font-size: 520px; line-height: 0.8; }
+.quadrada .boneco { right: 330px; bottom: 560px; width: 540px; }
 .vitu h1 { font-size: 300px; line-height: 0.8; margin-left: -16px; }
 </style>${body}`;
 
@@ -60,11 +63,21 @@ ${projects.map((p, i) => `<div class="card" style="left:${spots[i][0]}px;top:${s
 <span class="site">eovitu.com.br</span>
 <div class="texto"><h1>VITU</h1><p>Desenvolvedor back-end Java em São Paulo</p></div></div>${mascot}`);
 
+/** Miniatura quadrada, para a busca do Google não cortar o nome ao meio. */
+const square = page(
+  `<style>body { height: 1200px; }</style><div class="quadrada">${mascot}<h1>VITU</h1></div>`,
+);
+
 mkdirSync(file('public/og'), { recursive: true });
 const browser = await chromium.launch({ channel: 'chromium' });
 const tab = await browser.newPage({ viewport: { width: 1200, height: 630 } });
-const shots = [['home', home], ...projects.map((p) => [p.slug, project(p)])];
+const shots = [
+  ['home', home],
+  ['home-quadrada', square],
+  ...projects.map((p) => [p.slug, project(p)]),
+];
 for (const [name, html] of shots) {
+  await tab.setViewportSize({ width: 1200, height: name === 'home-quadrada' ? 1200 : 630 });
   await tab.setContent(html);
   await tab.evaluate(() => document.fonts.ready);
   const { pathname } = file(`public/og/${name}.jpg`);
