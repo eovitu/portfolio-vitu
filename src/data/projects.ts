@@ -127,12 +127,12 @@ export const projects: Project[] = [
       { name: 'RabbitMQ', detail: 'Publicado só depois da confirmação' },
     ],
     metrics: [
-      { value: 118, suffix: '', label: 'testes de unidade e integração' },
+      { value: 154, suffix: '', label: 'testes de unidade e integração' },
       { value: 15, suffix: ' min', label: 'de reserva de estoque por pedido' },
-      { value: 7, suffix: '', label: 'migrations versionadas no Flyway' },
+      { value: 8, suffix: '', label: 'migrations versionadas no Flyway' },
     ],
     featured: true,
-    repo: 'https://github.com/eovitu/spring-ecommerce-api/tree/develop',
+    repo: 'https://github.com/eovitu/spring-ecommerce-api',
   },
   {
     slug: 'vela-atendimento',
