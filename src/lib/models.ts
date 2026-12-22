@@ -7,7 +7,10 @@ export function loadModel(url: string): Promise<Group> {
   let p = cache.get(url);
   if (!p) {
     p = import('three/examples/jsm/loaders/GLTFLoader.js').then(
-      ({ GLTFLoader }) => new Promise<Group>((resolve, reject) => new GLTFLoader().load(url, (g) => resolve(g.scene), undefined, reject)),
+      ({ GLTFLoader }) =>
+        new Promise<Group>((resolve, reject) =>
+          new GLTFLoader().load(url, (g) => resolve(g.scene), undefined, reject),
+        ),
     );
     cache.set(url, p);
   }

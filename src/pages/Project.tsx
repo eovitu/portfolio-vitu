@@ -1,6 +1,8 @@
 import { useRef } from 'react';
 import { nextProject, type Project as P } from '../data/projects';
 import { Cover } from '../components/Cover';
+import { Film } from '../components/Film';
+import { Flow } from '../components/Flow';
 import { Counter, Scramble, SplitTitle, Words } from '../components/ui';
 import { Link } from '../lib/router';
 import { useReveals } from '../lib/useReveals';
@@ -11,7 +13,7 @@ export function Project({ project: p }: { project: P }) {
   const next = nextProject(p.slug);
 
   return (
-    <div ref={root} className="project" style={{ ['--c' as string]: p.color, ['--ci' as string]: p.ink }}>
+    <div ref={root} className="project" style={{ ['--c' as string]: p.color }}>
       <section className="scene project__hero" data-scene={p.name}>
         <div className="project__cover">
           <Cover project={p} />
@@ -47,14 +49,15 @@ export function Project({ project: p }: { project: P }) {
         </dl>
       </section>
 
-      <section className="scene project__full" data-scene="Visão geral">
-        <figure data-reveal="clip">
-          <Cover project={p} alt={1} />
-        </figure>
+      <Film project={p} />
+
+      <section className="scene scene--short project__flow" data-scene="Caminho">
+        <h2>{p.flowTitle}</h2>
+        <Flow steps={p.flow} />
       </section>
 
-      <section className="scene project__approach" data-scene="Abordagem">
-        <h2>O que eu fiz</h2>
+      <section className="scene scene--short project__approach" data-scene="Abordagem">
+        <h2>{p.team ? 'O que o time fez' : 'O que eu fiz'}</h2>
         <ol>
           {p.approach.map((a, i) => (
             <li key={i} data-reveal="up">
@@ -65,8 +68,8 @@ export function Project({ project: p }: { project: P }) {
         </ol>
       </section>
 
-      <section className="scene project__results" data-scene="Resultado">
-        <h2>Depois</h2>
+      <section className="scene scene--short project__results" data-scene="Resultado">
+        <h2>Em números</h2>
         <div className="project__metrics">
           {p.metrics.map((m) => (
             <div key={m.label} data-reveal="up">
@@ -75,29 +78,21 @@ export function Project({ project: p }: { project: P }) {
             </div>
           ))}
         </div>
+        {p.status && <p className="project__status">{p.status}</p>}
         {(p.live || p.repo) && (
           <p className="project__links">
             {p.live && (
               <a href={p.live} target="_blank" rel="noreferrer">
-                <Scramble>Ver no ar ↗</Scramble>
+                <Scramble>{p.liveLabel ?? 'Ver no ar'}</Scramble> ↗
               </a>
             )}
             {p.repo && (
               <a href={p.repo} target="_blank" rel="noreferrer">
-                <Scramble>Código no GitHub ↗</Scramble>
+                <Scramble>Código no GitHub</Scramble> ↗
               </a>
             )}
           </p>
         )}
-      </section>
-
-      <section className="scene project__pair" data-scene="Detalhes">
-        <figure data-reveal="up">
-          <Cover project={p} alt={2} />
-        </figure>
-        <figure data-reveal="up" data-delay="0.1">
-          <Cover project={p} alt={3} />
-        </figure>
       </section>
 
       <Link

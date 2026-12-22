@@ -20,37 +20,39 @@ export const whenRevealed = () => revealGate;
 
 export { gsap, ScrollTrigger };
 
+export const prefersReduced = () =>
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 let lenis: Lenis | null = null;
+let locked = false;
 
 export function startSmoothScroll() {
-  if (lenis || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (lenis || prefersReduced()) return;
   lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 0.9 });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis?.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
+  // a abertura pode ter travado a página antes de o Lenis existir
+  if (locked) lenis.stop();
 }
 
-export function scrollToTop() {
-  window.scrollTo(0, 0);
-  lenis?.scrollTo(0, { immediate: true, force: true });
+/** Põe a página numa posição, sem animação, e mede as cenas de novo. */
+export function placeScroll(y: number) {
   ScrollTrigger.refresh();
+  lenis?.resize();
+  window.scrollTo(0, y);
+  lenis?.scrollTo(y, { immediate: true, force: true });
+  ScrollTrigger.update();
 }
 
-export function scrollToY(y: number) {
-  if (lenis) lenis.scrollTo(y, { immediate: true });
+export function scrollToY(y: number, smooth = false) {
+  if (lenis) lenis.scrollTo(y, { immediate: !smooth, duration: 1.1 });
   else window.scrollTo(0, y);
 }
 
-export function lockScroll(locked: boolean) {
-  if (locked) lenis?.stop();
+export function lockScroll(on: boolean) {
+  locked = on;
+  if (on) lenis?.stop();
   else lenis?.start();
-  document.documentElement.classList.toggle('is-locked', locked);
-}
-
-export const prefersReduced = () =>
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/** Quebra um texto em spans por letra, para animar com máscara. */
-export function splitChars(text: string) {
-  return text.split('').map((c, i) => ({ c: c === ' ' ? ' ' : c, i }));
+  document.documentElement.classList.toggle('is-locked', on);
 }

@@ -1,15 +1,28 @@
-import { lazy, Suspense, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import {
+  lazy,
+  Suspense,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from 'react';
 import { profile } from '../data/projects';
 import type { ClipboardHandle, Field, Note } from '../components/Clipboard3D';
 import { Magnetic, Scramble, SplitTitle } from '../components/ui';
 import { useReveals } from '../lib/useReveals';
 
-const Clipboard3D = lazy(() => import('../components/Clipboard3D').then((m) => ({ default: m.Clipboard3D })));
+const Clipboard3D = lazy(() =>
+  import('../components/Clipboard3D').then((m) => ({ default: m.Clipboard3D })),
+);
 
 export function Contact() {
   const root = useRef<HTMLDivElement>(null);
   const board = useRef<ClipboardHandle>(null);
-  const inputs = { name: useRef<HTMLInputElement>(null), email: useRef<HTMLInputElement>(null), msg: useRef<HTMLTextAreaElement>(null) };
+  const inputs = {
+    name: useRef<HTMLInputElement>(null),
+    email: useRef<HTMLInputElement>(null),
+    msg: useRef<HTMLTextAreaElement>(null),
+  };
   const [values, setValues] = useState({ name: '', email: '', msg: '' });
   const [active, setActive] = useState<Field | null>(null);
   const [sent, setSent] = useState(false);
@@ -50,7 +63,8 @@ export function Contact() {
 
   const bind = (f: Field) => ({
     value: values[f],
-    onChange: (ev: { target: { value: string } }) => setValues((v) => ({ ...v, [f]: ev.target.value })),
+    onChange: (ev: { target: { value: string } }) =>
+      setValues((v) => ({ ...v, [f]: ev.target.value })),
     onFocus: () => setActive(f),
     onBlur: () => setActive((a) => (a === f ? null : a)),
   });
@@ -63,11 +77,22 @@ export function Contact() {
             <SplitTitle text="Me escreve" />
           </h1>
           <p className="contact__lead">
-            Escreve direto na prancheta. Quando enviar, a folha sai voando e o seu app de e-mail abre com tudo preenchido.
+            Escreve o recado aqui. Quando enviar, o seu app de e-mail abre com tudo
+            preenchido.
           </p>
           <a className="contact__mail" href={`mailto:${profile.email}`}>
             <Scramble>{profile.email}</Scramble>
           </a>
+          <p className="contact__links">
+            {profile.socials.map((s) => (
+              <a key={s.label} href={s.href} target="_blank" rel="noreferrer">
+                <Scramble>{s.label}</Scramble>
+              </a>
+            ))}
+            <a href={profile.cv} target="_blank" rel="noreferrer">
+              <Scramble>Currículo em PDF</Scramble>
+            </a>
+          </p>
         </div>
 
         <form className="contact__board" onSubmit={submit}>
@@ -79,20 +104,44 @@ export function Contact() {
           <div className="contact__fields">
             <label>
               <span>Seu nome</span>
-              <input ref={inputs.name} name="name" autoComplete="name" required maxLength={40} onKeyDown={enterNext('email')} {...bind('name')} />
+              <input
+                ref={inputs.name}
+                name="name"
+                autoComplete="name"
+                required
+                maxLength={40}
+                onKeyDown={enterNext('email')}
+                {...bind('name')}
+              />
             </label>
             <label>
               <span>Seu e-mail</span>
-              <input ref={inputs.email} name="email" type="email" autoComplete="email" maxLength={48} onKeyDown={enterNext('msg')} {...bind('email')} />
+              <input
+                ref={inputs.email}
+                name="email"
+                type="email"
+                autoComplete="email"
+                maxLength={48}
+                onKeyDown={enterNext('msg')}
+                {...bind('email')}
+              />
             </label>
             <label>
               <span>Mensagem</span>
-              <textarea ref={inputs.msg} name="msg" required maxLength={600} {...bind('msg')} />
+              <textarea
+                ref={inputs.msg}
+                name="msg"
+                required
+                maxLength={600}
+                {...bind('msg')}
+              />
             </label>
           </div>
 
           <div className="contact__controls">
-            <span className="muted">Clique em De, E-mail ou Mensagem para escrever.</span>
+            <span className="muted contact__hint">
+              Clique em De, E-mail ou Mensagem para escrever.
+            </span>
             {sent ? (
               <button type="button" className="button" onClick={again}>
                 <Scramble>Escrever outra</Scramble>

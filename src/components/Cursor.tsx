@@ -1,5 +1,8 @@
 import { useEffect, useRef } from 'react';
+import { raiseCursor } from '../lib/cursor';
 import { gsap } from '../lib/motion';
+import { useSave } from '../lib/xp';
+import { ItemArt } from './Mascot';
 
 /**
  * Cursor customizado. Elementos com data-cursor="texto" fazem ele crescer
@@ -8,6 +11,7 @@ import { gsap } from '../lib/motion';
 export function Cursor() {
   const dot = useRef<HTMLDivElement>(null);
   const label = useRef<HTMLSpanElement>(null);
+  const skin = useSave().worn.cursor;
 
   useEffect(() => {
     if (!window.matchMedia('(pointer: fine)').matches) return;
@@ -29,16 +33,20 @@ export function Cursor() {
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerdown', down);
     window.addEventListener('pointerup', up);
+    document.addEventListener('fullscreenchange', raiseCursor);
     return () => {
       document.documentElement.classList.remove('has-cursor');
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerdown', down);
       window.removeEventListener('pointerup', up);
+      document.removeEventListener('fullscreenchange', raiseCursor);
     };
   }, []);
 
   return (
-    <div className="cursor" ref={dot} aria-hidden="true">
+    // a skin vai em data-, porque as classes mudam direto no elemento
+    <div className="cursor" data-skin={skin} ref={dot} aria-hidden="true">
+      {skin && <ItemArt id={skin} />}
       <span ref={label} />
     </div>
   );

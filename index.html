@@ -8,18 +8,43 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" />
     <link rel="manifest" href="/site.webmanifest" />
     <style>
-      html, body { margin: 0; background: #0b0b0b; }
-      .prerender { opacity: 0; }
+      html,
+      body {
+        margin: 0;
+        background: #0b0b0b;
+      }
+      .prerender {
+        opacity: 0;
+        max-width: 70ch;
+        margin: 0 auto;
+        padding: 32px 20px;
+        color: #ededeb;
+        font:
+          18px/1.5 system-ui,
+          sans-serif;
+      }
+      .prerender a {
+        color: #8c9cff;
+      }
     </style>
-    <title>Vitu — Desenvolvedor back-end</title>
-    <meta name="description" content="Portfólio de Victor Hugo Araujo (Vitu), desenvolvedor back-end em São Paulo. Java, Spring Boot, PostgreSQL, React Native e Azure." />
+    <noscript
+      ><style>
+        .prerender {
+          opacity: 1 !important;
+        }
+      </style></noscript
+    >
+    <meta
+      name="google-site-verification"
+      content="OkT1hO5kPhsCp6MqJnKpXjNYbMIKQSmUIFZXUrp34Ks"
+    />
+    <meta name="author" content="Victor Hugo Araujo" />
     <meta name="theme-color" content="#0b0b0b" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="Vitu — Desenvolvedor back-end" />
-    <meta property="og:description" content="Desenvolvedor back-end em São Paulo. Java, Spring Boot, PostgreSQL, React Native e Azure." />
-    <meta property="og:image" content="https://www.eovitu.com.br/og/home.jpg" />
-    <meta property="og:url" content="https://www.eovitu.com.br/" />
+    <!-- prerender:inicio (scripts/prerender.mjs troca este trecho em cada rota) -->
+    <title>Victor Hugo Araujo (Vitu) | Desenvolvedor back-end Java</title>
+    <meta name="description" content="" />
     <link rel="canonical" href="https://www.eovitu.com.br/" />
+    <!-- prerender:fim -->
   </head>
   <body>
     <div id="root"></div>

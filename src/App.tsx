@@ -1,14 +1,15 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Analytics } from '@vercel/analytics/react';
-import { RouterProvider, useRouter } from './lib/router';
-import { ScrollTrigger, scrollToTop, startSmoothScroll } from './lib/motion';
+import { RouterProvider } from './lib/router';
+import { useRouter } from './lib/useRouter';
+import { placeScroll, ScrollTrigger, startSmoothScroll } from './lib/motion';
 import { findProject } from './data/projects';
+import { pageMeta, SITE } from './data/pages';
 import { Loader } from './components/Loader';
 import { Cursor } from './components/Cursor';
 import { Nav } from './components/Nav';
 import { Footer } from './components/Footer';
-
-const ScrollBall = lazy(() => import('./components/ScrollBall'));
+import { ScrollPill } from './components/ScrollPill';
 import { Home } from './pages/Home';
 import { Work } from './pages/Work';
 import { Project } from './pages/Project';
@@ -16,39 +17,26 @@ import { About } from './pages/About';
 import { Contact } from './pages/Contact';
 import { NotFound } from './pages/NotFound';
 
-const titles: Record<string, string> = {
-  '/': 'Vitu — Desenvolvedor back-end',
-  '/trabalhos': 'Trabalhos — Vitu',
-  '/sobre': 'Sobre — Vitu',
-  '/contato': 'Contato — Vitu',
-};
-
-const descriptions: Record<string, string> = {
-  '/': 'Portfólio de Victor Hugo Araujo (Vitu), desenvolvedor back-end em São Paulo. Java, Spring Boot, PostgreSQL, React Native e Azure.',
-  '/trabalhos': 'Projetos reais: o app da Emprega.co, sites para clientes, um sistema de torneios e ferramentas próprias.',
-  '/sobre': 'Quem é o Vitu, como trabalha e com quais ferramentas.',
-  '/contato': 'Mande um recado direto na prancheta ou por e-mail.',
-};
-
 function Routes({ ready }: { ready: boolean }) {
   const { path } = useRouter();
 
   useEffect(() => {
-    scrollToTop();
-    const project = path.startsWith('/trabalhos/') ? findProject(path.split('/')[2]) : undefined;
-    document.title = project ? `${project.name} — Vitu` : (titles[path] ?? 'Não encontrado — Vitu');
+    placeScroll(0);
+    const meta = pageMeta(path);
+    document.title = meta.title;
     // mantém descrição e canonical certos também na navegação dentro do site
-    const desc = project?.tagline ?? descriptions[path];
-    if (desc) document.querySelector('meta[name="description"]')?.setAttribute('content', desc);
-    document.querySelector('link[rel="canonical"]')?.setAttribute('href', `https://www.eovitu.com.br${path}`);
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute('content', meta.description);
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', SITE + path);
     const id = window.setTimeout(() => ScrollTrigger.refresh(), 100);
     return () => window.clearTimeout(id);
   }, [path]);
 
   useEffect(() => {
-    const top = () => scrollToTop();
-    window.addEventListener('route:top', top);
-    return () => window.removeEventListener('route:top', top);
+    const place = (e: Event) => placeScroll((e as CustomEvent<number>).detail);
+    window.addEventListener('route:place', place);
+    return () => window.removeEventListener('route:place', place);
   }, []);
 
   let page;
@@ -62,7 +50,7 @@ function Routes({ ready }: { ready: boolean }) {
   else page = <NotFound />;
 
   return (
-    <main id="conteudo" key={path}>
+    <main id="conteudo" key={path} tabIndex={-1}>
       {page}
     </main>
   );
@@ -88,9 +76,7 @@ export function App() {
       <Nav />
       <Routes ready={ready} />
       <Footer />
-      <Suspense fallback={null}>
-        <ScrollBall />
-      </Suspense>
+      <ScrollPill />
       <div className="grain" aria-hidden="true" />
       <Analytics />
     </RouterProvider>

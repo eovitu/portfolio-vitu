@@ -1,6 +1,7 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { process, projects, services } from '../data/projects';
-import { ProjectStack } from '../components/Scenes';
+import { lazy, Suspense, useEffect, useRef } from 'react';
+import { featured, profile, services } from '../data/projects';
+import { ProcessRail } from '../components/ProcessRail';
+import { ProjectStage } from '../components/Scenes';
 import { Clock, Keyed, Scramble, SplitTitle, Words } from '../components/ui';
 import { Link } from '../lib/router';
 import { gsap, prefersReduced, whenRevealed } from '../lib/motion';
@@ -24,11 +25,11 @@ export function Home({ ready }: { ready: boolean }) {
         <span className="intro__sign">Vitu</span>
       </section>
 
-      <ProjectStack projects={projects} />
+      <ProjectStage projects={featured} />
 
       <ProcessRail />
 
-      <section className="scene scene--signal services" data-scene="Serviços">
+      <section className="scene scene--signal scene--short services" data-scene="Serviços">
         <h2 className="services__title">No que eu ajudo</h2>
         <ol className="services__list">
           {services.map((s) => (
@@ -62,7 +63,7 @@ function Hero({ ready }: { ready: boolean }) {
         ),
       );
       // O título sai primeiro. O anel continua em cena por mais uma tela.
-      const travel = 1.85;
+      const travel = 1.2;
       // a saída usa yPercent e a variável --out (filtro de opacidade), para não
       // brigar com a entrada, que anima y e opacity nos mesmos elementos
       const tl = gsap.timeline({
@@ -76,8 +77,13 @@ function Hero({ ready }: { ready: boolean }) {
           refreshPriority: 1,
         },
       });
-      tl.to('.hero__title, .hero__fade', { duration: 0.85, yPercent: -40, ease: 'none' }, 0);
-      tl.fromTo(root.current, { '--out': 0 }, { '--out': 1, duration: 0.85, ease: 'none' }, 0);
+      tl.to('.hero__title, .hero__fade', { duration: 0.6, yPercent: -40, ease: 'none' }, 0);
+      tl.fromTo(
+        root.current,
+        { '--out': 0 },
+        { '--out': 1, duration: 0.6, ease: 'none' },
+        0,
+      );
       tl.fromTo(orbit.current, { v: 0 }, { v: 1, duration: travel, ease: 'none' }, 0);
     }, root);
     return () => ctx.revert();
@@ -91,87 +97,18 @@ function Hero({ ready }: { ready: boolean }) {
       <p className="hero__lead hero__fade">
         Victor Hugo Araujo.
         <br />
-        Back-end em São Paulo, <Clock />.
+        Back-end Java em São Paulo, <Clock city={false} />.
       </p>
       <h1 className="hero__title">
         <SplitTitle text="VITU" play={ready} delay={0.05} />
       </h1>
-      <p className="hero__aside hero__fade">Aberto a vagas e projetos freelance.</p>
-    </section>
-  );
-}
-
-function ProcessRail() {
-  const root = useRef<HTMLElement>(null);
-  const track = useRef<HTMLDivElement>(null);
-  const [step, setStep] = useState(0);
-
-  useEffect(() => {
-    const ctx = gsap.matchMedia();
-    ctx.add('(min-width: 901px) and (min-height: 681px) and (prefers-reduced-motion: no-preference)', () => {
-      const distance = () => Math.max(0, track.current!.scrollWidth - root.current!.clientWidth);
-      // Em monitores largos todas as etapas podem caber sem rolagem.
-      let tween: gsap.core.Tween | undefined;
-      const sync = () => {
-        if (!distance()) {
-          tween?.scrollTrigger?.kill();
-          tween?.revert();
-          tween = undefined;
-          setStep(0);
-          return;
-        }
-        if (tween) return;
-        tween = gsap.to(track.current, {
-          x: () => -distance(),
-          ease: 'none',
-          scrollTrigger: {
-            trigger: root.current,
-            start: 'top top',
-            end: () => `+=${distance()}`,
-            pin: true,
-            scrub: 0.6,
-            invalidateOnRefresh: true,
-            onUpdate: (s) => setStep(Math.min(process.length - 1, Math.floor(s.progress * process.length))),
-          },
-        });
-      };
-      const observer = new ResizeObserver(sync);
-      observer.observe(root.current!);
-      sync();
-      return () => {
-        observer.disconnect();
-        tween?.scrollTrigger?.kill();
-        tween?.revert();
-      };
-    }, root);
-    return () => ctx.revert();
-  }, []);
-
-  return (
-    <section className="scene rail" ref={root} data-scene="Processo">
-      <div className="rail__head">
-        <h2>Como eu trabalho</h2>
-        <div className="rail__stages mono" aria-hidden="true">
-          {process.map((p, i) => (
-            <span key={p.n} className={i <= step ? 'is-on' : ''}>
-              {p.n}
-            </span>
-          ))}
-        </div>
-      </div>
-      <div className="rail__track" ref={track}>
-        {process.map((p) => (
-          <article className="rail__card" key={p.n}>
-            <span className="rail__n">{p.n}</span>
-            <div>
-              <h3>{p.title}</h3>
-              <p>
-                <Keyed text={p.text} />
-              </p>
-            </div>
-          </article>
-        ))}
-      </div>
+      <p className="hero__aside hero__fade">
+        Aberto a vagas e projetos freelance.
+        <br />
+        <a className="hero__cv" href={profile.cv} target="_blank" rel="noreferrer">
+          <Scramble>Currículo em PDF</Scramble> ↗
+        </a>
+      </p>
     </section>
   );
 }

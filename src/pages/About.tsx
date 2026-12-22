@@ -1,9 +1,7 @@
 import { useRef } from 'react';
-import { timeline } from '../data/projects';
+import { about, stack, timeline } from '../data/projects';
 import { SplitTitle, Words } from '../components/ui';
 import { useReveals } from '../lib/useReveals';
-
-const stack = ['Java', 'Spring Boot', 'Python', 'PostgreSQL', 'MySQL', 'Flyway', 'Docker', 'Azure', 'AWS', 'GitHub Actions', 'React', 'React Native', 'Next.js', 'TypeScript', 'Firebase', 'Supabase'];
 
 export function About() {
   const root = useRef<HTMLDivElement>(null);
@@ -15,19 +13,20 @@ export function About() {
           <SplitTitle text="Oi, eu sou o Vitu" />
         </h1>
         <figure className="about__photo" data-reveal="up">
-          <picture>
-            <source srcSet="/victor-2010-720.webp" type="image/webp" />
-            <img src="/victor-2010.jpg" alt="Victor Hugo criança, em 2010" />
-          </picture>
+          <img
+            src="/victor-2010-720.webp"
+            srcSet="/victor-2010-480.webp 480w, /victor-2010-720.webp 720w"
+            sizes="(max-width: 900px) 92vw, 38vw"
+            alt="Victor Hugo criança, em 2010"
+            width={720}
+            height={900}
+          />
           <figcaption>Eu em 2010, já desmontando coisas.</figcaption>
         </figure>
       </section>
 
       <section className="scene scene--bone about__story" data-scene="História">
-        <Words
-          className="intro__text"
-          text="Estudo Desenvolvimento de Sistemas no SENAI Suíço-Brasileira e construo APIs em Java e Spring Boot. Lidero o time do app da Emprega.co, faço sites para clientes de verdade e gosto de teste que pega o problema antes do usuário."
-        />
+        <Words className="intro__text" text={about} />
         <p className="about__off" data-reveal="up">
           Fora do teclado: pebolim, tanto que virou projeto.
         </p>

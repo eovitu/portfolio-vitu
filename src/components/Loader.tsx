@@ -1,15 +1,18 @@
-import { loadModel } from '../lib/models';
 import { useEffect, useRef } from 'react';
-import { closeRevealGate, gsap, lockScroll, openRevealGate, prefersReduced } from '../lib/motion';
+import { loadModel } from '../lib/models';
+import {
+  closeRevealGate,
+  gsap,
+  lockScroll,
+  openRevealGate,
+  prefersReduced,
+} from '../lib/motion';
 
-/** O que precisa estar pronto antes de abrir. */
+/** Rede lenta não segura a abertura além disso. */
+const MAX_WAIT = 3000;
+
+/** Só o que a primeira tela usa. */
 function preloadTasks(): Promise<unknown>[] {
-  const img = (src: string) =>
-    new Promise<void>((resolve) => {
-      const i = new Image();
-      i.onload = i.onerror = () => resolve();
-      i.src = src;
-    });
   return [
     document.fonts.ready,
     document.fonts.load('700 100px "Inter Tight Variable"'),
@@ -17,14 +20,18 @@ function preloadTasks(): Promise<unknown>[] {
     document.fonts.load('500 26px "JetBrains Mono"'),
     document.fonts.load('400 16px "Inter Tight Variable"'),
     document.fonts.load('600 40px "JetBrains Mono"'),
-    // tudo que as outras páginas usam já fica em cache: trocar de página não baixa nada
-    import('./HeroCloud'),
-    import('./ScrollBall'),
-    import('./Clipboard3D'),
-    loadModel('/models/token.glb').catch(() => {}),
-    loadModel('/models/clipboard.glb').catch(() => {}),
-    img('/victor-2010-720.webp'),
+    ...(window.location.pathname === '/' ? [import('./HeroCloud')] : []),
   ];
+}
+
+/** O resto fica em cache depois da abertura, para a troca de página não esperar. */
+function warmUp() {
+  const go = () => {
+    void import('./Clipboard3D').catch(() => {});
+    void loadModel('/models/clipboard.glb').catch(() => {});
+  };
+  if ('requestIdleCallback' in window) window.requestIdleCallback(go, { timeout: 6000 });
+  else setTimeout(go, 3000);
 }
 
 const LETTERS = ['V', 'I', 'T', 'U'];
@@ -32,8 +39,7 @@ const LETTERS = ['V', 'I', 'T', 'U'];
 /**
  * Abertura: as letras do nome entram girando como peças, enquanto o site
  * carrega por trás. Quando tudo está pronto, elas tombam e a cortina abre.
- */
-/**
+ *
  * onDone: tudo carregado; a página monta as animações por trás das peças.
  * onGone: a cortina terminou de abrir e o loader pode sair.
  */
@@ -42,8 +48,12 @@ export function Loader({ onDone, onGone }: { onDone: () => void; onGone: () => v
 
   useEffect(() => {
     const tasks = preloadTasks();
+    const loaded = Promise.race([
+      Promise.allSettled(tasks),
+      new Promise((r) => setTimeout(r, MAX_WAIT)),
+    ]).finally(warmUp);
     if (prefersReduced()) {
-      Promise.allSettled(tasks).finally(() => {
+      loaded.finally(() => {
         onDone();
         onGone();
       });
@@ -66,10 +76,13 @@ export function Loader({ onDone, onGone }: { onDone: () => void; onGone: () => v
     const bar = el.querySelector('.loader__bar');
     let done = 0;
     tasks.forEach((t) =>
-      t.finally(() => {
-        done += 1;
-        gsap.to(bar, { scaleX: done / tasks.length, duration: 0.4, ease: 'power2.out' });
-      }),
+      // allSettled já cuida da falha; aqui só anda a barra
+      t
+        .catch(() => {})
+        .finally(() => {
+          done += 1;
+          gsap.to(bar, { scaleX: done / tasks.length, duration: 0.4, ease: 'power2.out' });
+        }),
     );
 
     // entrada das peças e um balanço leve enquanto espera
@@ -82,33 +95,53 @@ export function Loader({ onDone, onGone }: { onDone: () => void; onGone: () => v
           rotate: (i) => (i % 2 ? 8 : -8),
           scale: 1,
           opacity: 1,
-          duration: seen ? 0.5 : 0.9,
+          duration: seen ? 0.4 : 0.6,
           ease: 'back.out(1.8)',
-          stagger: seen ? 0.05 : 0.11,
+          stagger: seen ? 0.04 : 0.07,
         },
       )
-      .to(tiles, { rotate: (i) => (i % 2 ? -8 : 8), duration: 0.9, ease: 'sine.inOut', repeat: -1, yoyo: true });
+      .to(tiles, {
+        rotate: (i) => (i % 2 ? -8 : 8),
+        duration: 0.9,
+        ease: 'sine.inOut',
+        repeat: -1,
+        yoyo: true,
+      });
 
-    const minWait = new Promise((r) => setTimeout(r, seen ? 700 : 1500));
+    const minWait = new Promise((r) => setTimeout(r, seen ? 250 : 750));
     let alive = true;
-    Promise.all([Promise.allSettled(tasks), minWait]).then(() => {
+    Promise.all([loaded, minWait]).then(() => {
       if (!alive) return;
       // monta a página (ScrollTriggers, 3D, textos) enquanto as peças ainda estão
       // na tela; o trabalho pesado fica aqui e não no meio da cortina abrindo
       onDone();
-      return new Promise((r) => setTimeout(r, 350)).then(() => {
-      if (!alive) return;
-      intro.kill();
-      gsap
-        .timeline()
-        .to(tiles, { rotate: 0, duration: 0.3, ease: 'power2.out' })
-        .to(tiles, { rotateX: 90, opacity: 0, duration: 0.45, ease: 'power3.in', stagger: 0.06 })
-        .to(bar, { opacity: 0, duration: 0.3 }, '<')
-        .add(openRevealGate)
-        .to(el.querySelector('.loader__half--top'), { yPercent: -100, duration: 1.2, ease: 'expo.inOut' }, '<')
-        .to(el.querySelector('.loader__half--bottom'), { yPercent: 100, duration: 1.2, ease: 'expo.inOut' }, '<')
-        .add(() => lockScroll(false), '-=0.5')
-        .add(onGone);
+      return new Promise((r) => setTimeout(r, 200)).then(() => {
+        if (!alive) return;
+        intro.kill();
+        gsap
+          .timeline()
+          .to(tiles, { rotate: 0, duration: 0.15, ease: 'power2.out' })
+          .to(tiles, {
+            rotateX: 90,
+            opacity: 0,
+            duration: 0.32,
+            ease: 'power3.in',
+            stagger: 0.06,
+          })
+          .to(bar, { opacity: 0, duration: 0.3 }, '<')
+          .add(openRevealGate)
+          .to(
+            el.querySelector('.loader__half--top'),
+            { yPercent: -100, duration: 0.95, ease: 'expo.inOut' },
+            '<',
+          )
+          .to(
+            el.querySelector('.loader__half--bottom'),
+            { yPercent: 100, duration: 0.95, ease: 'expo.inOut' },
+            '<',
+          )
+          .add(() => lockScroll(false), '-=0.5')
+          .add(onGone);
       });
     });
     return () => {

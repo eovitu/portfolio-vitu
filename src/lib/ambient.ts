@@ -4,6 +4,8 @@
  */
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
+let on = false;
+let ducked = false;
 
 function build() {
   ctx = new AudioContext();
@@ -36,12 +38,25 @@ function build() {
   lfo.start();
 }
 
-export function setAmbient(on: boolean) {
+function fade() {
+  if (!ctx || !master) return;
+  const t = ctx.currentTime;
+  master.gain.cancelScheduledValues(t);
+  master.gain.setValueAtTime(master.gain.value, t);
+  master.gain.linearRampToValueAtTime(on && !ducked ? 0.5 : 0, t + 1.2);
+}
+
+export function setAmbient(value: boolean) {
   if (!ctx) build();
   void ctx!.resume();
-  const t = ctx!.currentTime;
-  master!.gain.cancelScheduledValues(t);
-  master!.gain.linearRampToValueAtTime(on ? 0.5 : 0, t + 1.2);
+  on = value;
+  fade();
+}
+
+/** Silencia a música enquanto outra coisa toca. */
+export function duck(value: boolean) {
+  ducked = value;
+  fade();
 }
 
 /** Um "plim" curto para quando ganha XP. */

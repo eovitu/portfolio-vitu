@@ -1,4 +1,11 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  Fragment,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { gsap, prefersReduced, whenRevealed } from '../lib/motion';
 
 /** Texto que rola para cima no hover, com uma cópia embaixo. */
@@ -36,7 +43,9 @@ export function Scramble({ children }: { children: string }) {
         const k = (performance.now() - start) / 420;
         const fixed = Math.floor(k * text.length);
         el.textContent = [...text]
-          .map((ch, i) => (i < fixed || ch === ' ' ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0]))
+          .map((ch, i) =>
+            i < fixed || ch === ' ' ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0],
+          )
           .join('');
         if (k < 1) raf = requestAnimationFrame(tick);
         else {
@@ -66,7 +75,13 @@ export function Scramble({ children }: { children: string }) {
 }
 
 /** Elemento que segue o mouse de leve. */
-export function Magnetic({ children, strength = 0.3 }: { children: ReactNode; strength?: number }) {
+export function Magnetic({
+  children,
+  strength = 0.3,
+}: {
+  children: ReactNode;
+  strength?: number;
+}) {
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -101,7 +116,15 @@ export function Magnetic({ children, strength = 0.3 }: { children: ReactNode; st
  * agrupadas por palavra, então a quebra de linha nunca corta uma palavra.
  * Começam escondidas e só sobem uma vez, quando `play` fica verdadeiro.
  */
-export function SplitTitle({ text, delay = 0, play = true }: { text: string; delay?: number; play?: boolean }) {
+export function SplitTitle({
+  text,
+  delay = 0,
+  play = true,
+}: {
+  text: string;
+  delay?: number;
+  play?: boolean;
+}) {
   const ref = useRef<HTMLSpanElement>(null);
   const played = useRef(false);
 
@@ -112,8 +135,8 @@ export function SplitTitle({ text, delay = 0, play = true }: { text: string; del
       gsap.set(chars, { yPercent: 0 });
       return;
     }
-    // 130%: a máscara tem folga em cima, com 110% a ponta da letra ficava aparecendo
-    if (!played.current) gsap.set(chars, { yPercent: 130 });
+    // 155%: a máscara tem folga em cima e embaixo, com menos que isso a ponta da letra ficava aparecendo
+    if (!played.current) gsap.set(chars, { yPercent: 155 });
   }, []);
 
   useEffect(() => {
@@ -123,7 +146,13 @@ export function SplitTitle({ text, delay = 0, play = true }: { text: string; del
     whenRevealed().then(() => {
       if (!alive || played.current) return;
       played.current = true;
-      gsap.to(chars, { yPercent: 0, duration: 1.4, ease: 'power4.out', stagger: 0.07, delay: delay + 0.35 });
+      gsap.to(chars, {
+        yPercent: 0,
+        duration: 1.4,
+        ease: 'power4.out',
+        stagger: 0.07,
+        delay: delay + 0.35,
+      });
     });
     return () => {
       alive = false;
@@ -131,7 +160,8 @@ export function SplitTitle({ text, delay = 0, play = true }: { text: string; del
   }, [play, delay]);
 
   return (
-    <span className="split" ref={ref} aria-label={text}>
+    <span className="split" ref={ref}>
+      <span className="sr-only">{text}</span>
       {text.split(' ').map((word, w, all) => (
         <Fragment key={w}>
           <span className="word" aria-hidden="true">
@@ -154,7 +184,7 @@ export function Words({ text, className = '' }: { text: string; className?: stri
   // *palavra* marca palavra-chave, que sai na cor de destaque
   let on = false;
   return (
-    <p className={className} data-reveal="words">
+    <p className={className} data-reveal="words" data-leave="">
       {text.split(' ').map((w, i) => {
         const start = w.startsWith('*');
         if (start) on = true;
@@ -196,7 +226,10 @@ export function Counter({ value, suffix }: { value: number; suffix: string }) {
     if (!el) return;
     const state = { v: 0 };
     const fmt = (n: number) =>
-      n.toLocaleString('pt-BR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+      n.toLocaleString('pt-BR', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      });
     if (prefersReduced()) {
       el.textContent = fmt(value);
       return;
@@ -224,7 +257,7 @@ export function Counter({ value, suffix }: { value: number; suffix: string }) {
 }
 
 /** Relógio de São Paulo, ao vivo. */
-export function Clock() {
+export function Clock({ city = true }: { city?: boolean }) {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 1000);
@@ -232,7 +265,12 @@ export function Clock() {
   }, []);
   return (
     <time>
-      {now.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })} em SP
+      {now.toLocaleTimeString('pt-BR', {
+        timeZone: 'America/Sao_Paulo',
+        hour: '2-digit',
+        minute: '2-digit',
+      })}
+      {city && ' em SP'}
     </time>
   );
 }

@@ -1,10 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link, useRouter } from '../lib/router';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from '../lib/router';
+import { useRouter } from '../lib/useRouter';
+import { useHideOnScroll, useRuler, useScene } from '../lib/usePageScroll';
 import { gsap, lockScroll } from '../lib/motion';
-import { award, useXp } from '../lib/xp';
+import { award, balance, items, useSave } from '../lib/xp';
 import { chime, setAmbient } from '../lib/ambient';
 import { projects } from '../data/projects';
 import { Roll, Scramble } from './ui';
+import { Mascot } from './Mascot';
+import { Shop } from './Shop';
 
 const links = [
   { to: '/', label: 'Início' },
@@ -14,92 +18,58 @@ const links = [
 ];
 
 const TICKS = 41;
+const CHEAPEST = Math.min(...items.map((i) => i.price));
 
 /** Painel fixo inspirado em HUD de jogo: régua, som, XP, barra inferior e menu. */
 export function Nav() {
   const { path } = useRouter();
   const [open, setOpen] = useState(false);
   const [sound, setSound] = useState(false);
-  const [scene, setScene] = useState({ i: 1, total: 1, name: '' });
-  const [toast, setToast] = useState(false);
-  // o dock sai do caminho enquanto a pessoa desce e volta quando ela sobe ou para
-  const [hideDock, setHideDock] = useState(false);
-  // o topo some ao descer (para não cobrir o texto) e volta ao subir
-  const [hideHud, setHideHud] = useState(false);
-  useEffect(() => {
-    let last = scrollY;
-    let idle = 0;
-    const onScroll = () => {
-      const y = scrollY;
-      if (Math.abs(y - last) > 6) {
-        setHideDock(y > last && y > 200);
-        setHideHud(y > last && y > 120);
-      }
-      if (y < 120) setHideHud(false);
-      last = y;
-      clearTimeout(idle);
-      idle = window.setTimeout(() => setHideDock(false), 900);
-    };
-    addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      removeEventListener('scroll', onScroll);
-      clearTimeout(idle);
-    };
-  }, []);
+  const scene = useScene(path);
+  const { hideDock, setHideDock, hideHud } = useHideOnScroll();
   const marker = useRef<HTMLSpanElement>(null);
-  const xp = useXp();
+  const menuBtn = useRef<HTMLButtonElement>(null);
+  const save = useSave();
+  const xp = balance(save);
+  const [shop, setShop] = useState(false);
+  const closeShop = useCallback(() => setShop(false), []);
+  // pontos que acabaram de entrar, para o "+10" subir
+  const lastTotal = useRef(save.total);
+  const [gain, setGain] = useState({ n: 0, tick: 0 });
   const xpEl = useRef<HTMLSpanElement>(null);
 
-  useEffect(() => setOpen(false), [path]);
+  useEffect(() => {
+    setOpen(false);
+    setHideDock(false);
+  }, [path, setHideDock]);
 
   useEffect(() => {
-    lockScroll(open);
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    if (!open) return;
+    lockScroll(true);
+    // com o menu aberto, só o painel e o dock recebem foco (o resto fica inerte)
+    const menu = document.getElementById('menu');
+    const dock = menuBtn.current?.closest('.dock');
+    const others = menu?.parentElement
+      ? [...menu.parentElement.children].filter(
+          (n) => n !== menu && n !== dock && !n.hasAttribute('inert'),
+        )
+      : [];
+    others.forEach((n) => n.setAttribute('inert', ''));
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      // devolve o foco ao botão que abriu, sem rolar a página
+      menuBtn.current?.focus({ preventScroll: true });
+    };
     window.addEventListener('keydown', esc);
-    return () => window.removeEventListener('keydown', esc);
+    return () => {
+      lockScroll(false);
+      window.removeEventListener('keydown', esc);
+      others.forEach((n) => n.removeAttribute('inert'));
+    };
   }, [open]);
 
-  // régua: o marcador anda com a rolagem da página
-  useEffect(() => {
-    const update = () => {
-      const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-      const p = Math.max(0, Math.min(1, window.scrollY / max));
-      if (marker.current) marker.current.style.left = `${p * 100}%`;
-    };
-    const ro = new ResizeObserver(update);
-    ro.observe(document.body);
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
-    };
-  }, []);
-
-  // cena atual + XP por cena vista
-  useEffect(() => {
-    let io: IntersectionObserver | undefined;
-    const id = window.setTimeout(() => {
-      const scenes = [...document.querySelectorAll<HTMLElement>('[data-scene]')];
-      io = new IntersectionObserver(
-        (entries) =>
-          entries.forEach((e) => {
-            if (!e.isIntersecting) return;
-            const el = e.target as HTMLElement;
-            const name = el.dataset.scene ?? '';
-            setScene({ i: scenes.indexOf(el) + 1, total: scenes.length, name });
-            award(`cena:${path}:${name}`, 10);
-          }),
-        { rootMargin: '-50% 0px -50% 0px' },
-      );
-      scenes.forEach((s) => io!.observe(s));
-    }, 900);
-    return () => {
-      window.clearTimeout(id);
-      io?.disconnect();
-    };
-  }, [path]);
+  useRuler(marker);
 
   useEffect(() => {
     if (path.startsWith('/trabalhos/')) award(`projeto:${path}`, 25);
@@ -107,15 +77,28 @@ export function Nav() {
 
   // XP pula quando ganha ponto
   useEffect(() => {
-    if (!xp.tick || !xpEl.current) return;
-    gsap.fromTo(xpEl.current, { scale: 1.25 }, { scale: 1, duration: 0.6, ease: 'elastic.out(1, 0.4)' });
+    const n = save.total - lastTotal.current;
+    lastTotal.current = save.total;
+    if (n <= 0) return;
+    setGain((g) => ({ n, tick: g.tick + 1 }));
+    if (xpEl.current)
+      gsap.fromTo(
+        xpEl.current,
+        { scale: 1.25 },
+        { scale: 1, duration: 0.6, ease: 'elastic.out(1, 0.4)' },
+      );
     chime();
-  }, [xp.tick]);
+  }, [save.total]);
 
+  // avisa uma vez que já dá para comprar a primeira peça
+  const canBuy = !save.owned.length && xp >= CHEAPEST;
+  const [hint, setHint] = useState(false);
   useEffect(() => {
-    const t = window.setTimeout(() => setToast(true), 4000);
-    return () => window.clearTimeout(t);
-  }, []);
+    if (!canBuy) return setHint(false);
+    setHint(true);
+    const id = window.setTimeout(() => setHint(false), 9000);
+    return () => window.clearTimeout(id);
+  }, [canBuy]);
 
   const toggleSound = () => {
     setSound((s) => {
@@ -124,16 +107,27 @@ export function Nav() {
     });
   };
 
+  const away = hideDock && !open;
   const onContact = path === '/contato';
 
   return (
     <>
       <header className={`hud${hideHud && !open ? ' is-hidden' : ''}`}>
         <div className="hud__left">
-          <Link to="/" className="hud__logo" label="Início" aria-label="Vitu, página inicial">
+          <Link
+            to="/"
+            className="hud__logo"
+            label="Início"
+            aria-label="Vitu, página inicial"
+          >
             VITU<sup>®</sup>
           </Link>
-          <button className={`glass hud__sound ${sound ? 'is-on' : ''}`} onClick={toggleSound} aria-pressed={sound} aria-label="Som ambiente">
+          <button
+            className={`glass hud__sound ${sound ? 'is-on' : ''}`}
+            onClick={toggleSound}
+            aria-pressed={sound}
+            aria-label="Som ambiente"
+          >
             <svg viewBox="0 0 22 12" aria-hidden="true">
               <path d="M1 6 Q 3.5 1 6 6 T 11 6 T 16 6 T 21 6" />
             </svg>
@@ -152,26 +146,39 @@ export function Nav() {
           </span>
         </div>
 
-        <span className="glass hud__xp" aria-live="polite">
-          <span className="hud__star">✦</span>
-          <span ref={xpEl} className="hud__xp-n">
-            {xp.total}
-          </span>
-          XP
-        </span>
+        <div className="hud__shop">
+          <button
+            className="glass hud__xp"
+            onClick={() => setShop(true)}
+            aria-label={`Abrir a lojinha. Você tem ${xp} XP`}
+            data-cursor="Loja"
+          >
+            <Mascot worn={save.worn} />
+            <span ref={xpEl} className="hud__xp-n">
+              {xp} XP
+            </span>
+          </button>
+          {gain.tick > 0 && (
+            <span key={gain.tick} className="hud__gain" aria-hidden="true">
+              +{gain.n}
+            </span>
+          )}
+          {hint && !shop && <span className="hud__hint">Já dá para comprar uma roupa</span>}
+        </div>
       </header>
 
-      <div className={`dock ${hideDock && !open ? 'is-hidden' : ''} ${open ? 'dock--menu' : ''}`}>
-        {toast && !onContact && !open && (
-          <div className="glass dock__toast">
-            <span>Aberto a vagas e projetos freelance.</span>
-            <Link to="/contato" label="Contato" className="dock__toast-cta" onClick={() => setToast(false)}>
-              Falar agora
-            </Link>
-          </div>
-        )}
+      <div
+        className={`dock ${away ? 'is-hidden' : ''} ${open ? 'dock--menu' : ''}`}
+        // quem chega pelo teclado não pode cair numa barra escondida
+        onFocus={() => setHideDock(false)}
+      >
         <div className="dock__bar">
-          <Link to="/trabalhos" label="Trabalhos" className="glass dock__round" aria-label="Trabalhos">
+          <Link
+            to="/trabalhos"
+            label="Trabalhos"
+            className="glass dock__round"
+            aria-label="Trabalhos"
+          >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <rect x="3" y="3" width="7" height="7" rx="2" />
               <rect x="14" y="3" width="7" height="7" rx="2" />
@@ -187,17 +194,49 @@ export function Nav() {
           >
             <Scramble>{onContact ? 'Ver os trabalhos' : 'Vamos conversar'}</Scramble>
           </Link>
-          <button className={`glass dock__round ${open ? 'is-open' : ''}`} onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="menu" aria-label={open ? 'Fechar menu' : 'Abrir menu'}>
+          <button
+            ref={menuBtn}
+            className={`glass dock__round ${open ? 'is-open' : ''}`}
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+            aria-controls="menu"
+            aria-label={open ? 'Fechar menu' : 'Abrir menu'}
+          >
             <span className="dock__burger" />
           </button>
         </div>
       </div>
 
+      {/* em pé na barra ele abre a loja; no chão, de pernas cruzadas, traz a barra de volta */}
+      <button
+        className={`buddy${away ? ' is-down' : ''}${open ? ' is-gone' : ''}`}
+        onClick={() => (away ? setHideDock(false) : setShop(true))}
+        aria-label={away ? 'Mostrar a barra de navegação' : 'Abrir a lojinha'}
+        tabIndex={open ? -1 : 0}
+      >
+        <Mascot
+          worn={save.worn}
+          jump={gain.tick + save.owned.length}
+          pose={away ? 'indio' : 'pe'}
+          live={!away}
+        />
+      </button>
+
+      <Shop open={shop} onClose={closeShop} />
+
       <div id="menu" className={`menu ${open ? 'is-open' : ''}`} aria-hidden={!open}>
         <div className="menu__bg" />
         <nav className="menu__list" aria-label="Menu">
           {links.map((l, i) => (
-            <Link key={l.to} to={l.to} label={l.label} className="menu__item" style={{ transitionDelay: `${open ? 0.15 + i * 0.06 : 0}s` }} tabIndex={open ? 0 : -1} aria-current={path === l.to ? 'page' : undefined}>
+            <Link
+              key={l.to}
+              to={l.to}
+              label={l.label}
+              className="menu__item"
+              style={{ transitionDelay: `${open ? 0.15 + i * 0.06 : 0}s` }}
+              tabIndex={open ? 0 : -1}
+              aria-current={path === l.to ? 'page' : undefined}
+            >
               <Roll>{l.label}</Roll>
             </Link>
           ))}
@@ -205,7 +244,13 @@ export function Nav() {
         <div className="menu__foot">
           <span>Projetos recentes</span>
           {projects.slice(0, 3).map((p) => (
-            <Link key={p.slug} to={`/trabalhos/${p.slug}`} label={p.name} color={p.color} tabIndex={open ? 0 : -1}>
+            <Link
+              key={p.slug}
+              to={`/trabalhos/${p.slug}`}
+              label={p.name}
+              color={p.color}
+              tabIndex={open ? 0 : -1}
+            >
               {p.name}
             </Link>
           ))}

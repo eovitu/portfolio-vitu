@@ -1,6 +1,12 @@
 import { profile } from '../data/projects';
-import { Link, useRouter } from '../lib/router';
+import { Link } from '../lib/router';
+import { useRouter } from '../lib/useRouter';
 import { Clock, Magnetic, Scramble } from './ui';
+
+const year = new Intl.DateTimeFormat('pt-BR', {
+  timeZone: 'America/Sao_Paulo',
+  year: 'numeric',
+});
 
 export function Footer() {
   const { path } = useRouter();
@@ -13,7 +19,7 @@ export function Footer() {
           Vamos conversar →
         </Link>
       </Magnetic>
-      <div className="footer__row">
+      <nav className="footer__row" aria-label="Contato e redes">
         <a href={`mailto:${profile.email}`}>
           <Scramble>{profile.email}</Scramble>
         </a>
@@ -22,9 +28,16 @@ export function Footer() {
             <Scramble>{s.label}</Scramble>
           </a>
         ))}
+        <a href={profile.cv} target="_blank" rel="noreferrer">
+          <Scramble>Currículo em PDF</Scramble>
+        </a>
+      </nav>
+      <p className="footer__meta mono">
         <Clock />
-        <span>© 2027 Victor Hugo Araujo</span>
-      </div>
+        <span>
+          © {year.format(new Date())} {profile.name}
+        </span>
+      </p>
       <div className="footer__giant" aria-hidden="true">
         VITU
       </div>
