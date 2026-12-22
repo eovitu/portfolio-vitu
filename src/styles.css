@@ -401,6 +401,7 @@ button:hover > * > .roll .roll__track {
   font-variant-numeric: tabular-nums;
 }
 .counter__suffix {
+  letter-spacing: -0.04em;
   font-size: 0.45em;
   margin-left: 4px;
 }

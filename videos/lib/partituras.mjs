@@ -34,3 +34,13 @@ export const filmes = {
     [22.83, 23.63, 24.43, 25.23, 26.03].forEach((t) => I.ok(t, 0.16)); I.riser(26.7, 1, 0.25); I.hit(27.9, 1); [28.15, 28.3, 28.42, 28.6, 28.9].forEach((t) => I.stamp(t, 0.7)); [31.1, 32, 32.9, 33.8].forEach((t) => I.whoosh(t, 0.22, 0.35)); [72, 76, 79, 84].forEach((n, i) => I.bell(35 + i * 0.25, n, 0.1, (i - 1.5) * 0.3)); I.keys(38, [60, 64, 67, 72], 1, 0.12); I.bass(38, 36, 0.9, 0.3);
     falas.forEach(([t, , txt], k) => { const n = Math.min(12, Math.round(txt.length / 3)); for (let i = 0; i < n; i++) I.voz(t + 0.06 + i * 0.095, 67 + [0, 4, 2, 7, 5, -1, 3][(i * 3 + k) % 7] + (i === n - 1 ? 5 : 0)); }); } },
 };
+
+// vela-atendimento: pulso calmo de rádio de barco, em si menor. A versão em inglês usa a mesma trilha.
+const vela = { dur: 20.5, toca(I) {
+  const ac = [[47, 54, 59, 62], [43, 55, 59, 62], [50, 57, 62, 66], [45, 57, 61, 64]]; seq(3, 17, 2, (t, i) => { const a = ac[i % 4]; I.pad(t, a, 2.3, 0.045); [0, 0.75, 1.25].forEach((d) => I.bass(t + d, a[0] - 12, 0.3, 0.32)); [0.25, 1, 1.5].forEach((d) => I.keys(t + d, a.map((n) => n + 12), 0.5, 0.05)); });
+  seq(3, 17, 0.5, (t, i) => I.kick(t, i % 4 === 3 ? 0.45 : 0.8)); seq(7, 17, 1, (t) => I.clap(t + 0.5, 0.3)); seq(3, 17, 0.25, (t, i) => I.hat(t + 0.125, i % 2 ? 0.05 : 0.1)); const m = [71, 74, 78, 81, 78, 74, 73, 78]; seq(4.5, 17, 0.25, (t, i) => i % 3 !== 2 && I.pluck(t, m[(i * 3) % 8], 0.08, Math.sin(i * 1.3) * 0.6, 9));
+  I.hit(0.1, 0.5); I.pad(0, [47, 54, 59, 62], 3.2, 0.05); [1, 9].forEach((t) => { I.click(t, 0.3, 900); I.bell(t, 83, 0.1); }); I.riser(1.6, 1.4, 0.25); I.hit(3, 0.8); [3.7, 3.95, 4.2].forEach((t) => I.tick(t, 0.2)); I.ok(4.5, 0.18); I.bell(7.2, 78, 0.12); I.stamp(8, 0.7); I.stamp(8.25, 0.8);
+  [3, 7, 10.5, 13.5, 17].forEach((t) => I.whoosh(t, 0.3)); [11, 11.5].forEach((t) => { I.bell(t, 86, 0.12, -0.2); I.bell(t + 0.12, 81, 0.1, 0.2); }); I.whoosh(12.4, 0.3, 0.8); I.ok(12.6, 0.2); I.click(14.5, 0.3, 1300); I.click(15, 0.3, 1600); I.whoosh(15.5, 0.25, 0.9); I.ok(15.9, 0.14);
+  I.hit(17, 0.8); I.pad(17, [47, 59, 62, 66], 3.5, 0.06); [71, 74, 78, 83].forEach((n, i) => I.bell(17.5 + i * 0.25, n, 0.1, (i - 1.5) * 0.3)); } };
+filmes['vela-atendimento'] = vela;
+filmes['vela-atendimento-en'] = vela;

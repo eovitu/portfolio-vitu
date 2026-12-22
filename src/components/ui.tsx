@@ -251,7 +251,7 @@ export function Counter({ value, suffix }: { value: number; suffix: string }) {
   return (
     <span className="counter">
       <span ref={ref}>0</span>
-      {suffix && <span className="counter__suffix">{suffix}</span>}
+      {suffix && <span className="counter__suffix">{suffix.replace(' ', '\u00a0')}</span>}
     </span>
   );
 }
