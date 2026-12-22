@@ -8,7 +8,7 @@
 .box { position: absolute; top: 470px; width: 420px; height: 190px; border: 5px solid var(--c); border-radius: 28px; display: grid; place-items: center; font: 600 50px Mono; color: var(--c); background: var(--k); }
 #env { position: absolute; left: 560px; top: 522px; width: 128px; height: 86px; background: var(--c); border-radius: 10px; }
 #env svg { display: block; }
-#tests { position: absolute; left: 96px; top: 96px; width: 1728px; display: grid; grid-template-columns: repeat(18, 1fr); gap: 12px; }
+#tests { position: absolute; left: 96px; top: 96px; width: 1728px; display: grid; grid-template-columns: repeat(23, 1fr); gap: 12px; }
 #tests i { height: 80px; border: 3px solid rgba(11,11,11,.35); border-radius: 12px; position: relative; overflow: hidden; }
 #tests b { position: absolute; inset: 0; background: var(--k); }
 </style>
@@ -40,7 +40,7 @@
   <div class="abs mono" id="pub" style="left:96px;top:880px;font-size:64px"></div>
 </section>
 <section class="s c" id="s5"><div id="tests"></div>
-  <div class="abs" id="n118" style="left:80px;bottom:36px;font:700 270px/1 Inter;letter-spacing:-.07em;font-variant-numeric:tabular-nums">0</div><div class="abs mid" id="t8" style="left:640px;bottom:82px">testes.</div></section>
+  <div class="abs" id="total" style="left:80px;bottom:36px;font:700 270px/1 Inter;letter-spacing:-.07em;font-variant-numeric:tabular-nums">0</div><div class="abs mid" id="t8" style="left:640px;bottom:82px">testes.</div></section>
 <section class="s k" id="s6">
   <div class="abs lane" id="fl" style="top:640px;left:96px;width:1728px;height:14px"></div>
   <div class="abs big" id="t9" style="left:84px;top:380px;font-size:252px">E-commerce API</div>
@@ -49,7 +49,8 @@
 </section>
 <script>
 const cube = $('#cube'); [['rotateY(0deg)', '#b8f04a'], ['rotateY(90deg)', '#8fc52b'], ['rotateY(180deg)', '#b8f04a'], ['rotateY(-90deg)', '#8fc52b'], ['rotateX(90deg)', '#d4ff7a'], ['rotateX(-90deg)', '#6f9b1d']].forEach(([r, c]) => cube.append(E(`<div style="transform:${r} translateZ(140px);background:${c};color:#0b0b0b">1</div>`)));
-for (let i = 0; i < 118; i++) $('#tests').append(E('<i><b></b></i>'));
+const TESTES = 159; // número da última CI da main
+for (let i = 0; i < TESTES; i++) $('#tests').append(E('<i><b></b></i>'));
 scene('#s1', 0, 3); up('#t1', 0.1); up('#t2', 1);
 tl.fromTo('#cube', { y: -900, rotateX: -200, rotateY: 40 }, { y: 0, rotateX: -22, rotateY: 32, duration: 1, ease: 'bounce.out' }, 0);
 tl.to('#cube', { rotateY: 392, duration: 2, ease: 'power2.in' }, 1);
@@ -70,8 +71,8 @@ tl.to('#b2', { backgroundColor: '#b8f04a', color: '#0b0b0b', duration: 0.1 }, 12
 tl.fromTo('#pub', { x: 0 }, { x: 26, duration: 0.06, yoyo: true, repeat: 1, ease: 'none' }, 13);
 paint((t) => { const p = $('#pub'); p.textContent = t < 13 ? 'publicados: 0' : 'publicados: 1'; p.style.color = t < 13 ? '#ededeb' : '#b8f04a'; });
 wipe(14, '#b8f04a'); scene('#s5', 14, 16.5);
-tl.fromTo('#tests b', { scaleY: 0, transformOrigin: 'bottom' }, { scaleY: 1, duration: 0.3, stagger: { each: 0.013, from: 'start' }, ease: 'power2.out' }, 14.2);
-paint((t) => { $('#n118').textContent = Math.round(118 * seg(t, 14.2, 15.8)); }); up('#t8', 14.6);
+tl.fromTo('#tests b', { scaleY: 0, transformOrigin: 'bottom' }, { scaleY: 1, duration: 0.3, stagger: { amount: 1.521, from: 'start' }, ease: 'power2.out' }, 14.2);
+paint((t) => { $('#total').textContent = Math.round(TESTES * seg(t, 14.2, 15.8)); }); up('#t8', 14.6);
 wipe(16.5, '#0b0b0b', { dir: -1 }); scene('#s6', 16.5); up('#t9', 16.7); tl.fromTo('#fl', { scaleX: 0, transformOrigin: 'left' }, { scaleX: 1, duration: 1 }, 17); up('#st', 17.3, { stagger: 0.012 }); up('#u', 17.7, { stagger: 0.01 });
 finish(20);
 </script>
