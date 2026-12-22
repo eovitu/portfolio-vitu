@@ -24,6 +24,7 @@ export function RouterProvider({ children }: { children: ReactNode }) {
   const overlay = useRef<HTMLDivElement>(null);
   const label = useRef<HTMLSpanElement>(null);
   const busy = useRef(false);
+  const curtain = useRef<gsap.core.Timeline>();
 
   // guarda a rolagem da página atual; durante a cortina ela não vale nada
   useEffect(() => {
@@ -50,6 +51,13 @@ export function RouterProvider({ children }: { children: ReactNode }) {
       };
       const el = overlay.current;
       if (!el || prefersReduced() || busy.current) {
+        // outro clique com a cortina no meio: vale o último destino
+        if (busy.current) {
+          curtain.current?.kill();
+          el?.style.setProperty('display', 'none');
+          busy.current = false;
+          openRevealGate();
+        }
         commit();
         window.setTimeout(place, 60);
         return;
@@ -66,6 +74,7 @@ export function RouterProvider({ children }: { children: ReactNode }) {
           openRevealGate();
         },
       });
+      curtain.current = tl;
       tl.set(el, { display: 'block' })
         .set(el.querySelector('.wipe__label'), { opacity: 0 })
         .set(panels, { yPercent: 0, clipPath: 'none' });

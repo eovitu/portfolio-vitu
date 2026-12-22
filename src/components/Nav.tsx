@@ -235,6 +235,7 @@ export function Nav() {
               className="menu__item"
               style={{ transitionDelay: `${open ? 0.15 + i * 0.06 : 0}s` }}
               tabIndex={open ? 0 : -1}
+              onClick={() => setOpen(false)}
               aria-current={path === l.to ? 'page' : undefined}
             >
               <Roll>{l.label}</Roll>
@@ -250,6 +251,7 @@ export function Nav() {
               label={p.name}
               color={p.color}
               tabIndex={open ? 0 : -1}
+              onClick={() => setOpen(false)}
             >
               {p.name}
             </Link>
