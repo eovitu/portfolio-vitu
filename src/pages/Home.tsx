@@ -5,7 +5,7 @@ import { ProcessRail } from '../components/ProcessRail';
 import { ProjectStage } from '../components/Scenes';
 import { Clock, Keyed, Scramble, SplitTitle, Words } from '../components/ui';
 import { Link } from '../lib/router';
-import { gsap, prefersReduced, whenRevealed } from '../lib/motion';
+import { gsap, isTouch, prefersReduced, whenRevealed } from '../lib/motion';
 import { useReveals } from '../lib/useReveals';
 
 const HeroCloud = lazy(() => import('../components/HeroCloud'));
@@ -51,6 +51,7 @@ export function Home({ ready }: { ready: boolean }) {
 }
 
 function Hero({ ready }: { ready: boolean }) {
+  const hold = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLElement>(null);
   const orbit = useRef({ v: 0 });
   useEffect(() => {
@@ -69,11 +70,11 @@ function Hero({ ready }: { ready: boolean }) {
       // brigar com a entrada, que anima y e opacity nos mesmos elementos
       const tl = gsap.timeline({
         scrollTrigger: {
-          trigger: root.current,
+          // quem prende a tela é o CSS (.hold); aqui só se lê a rolagem
+          trigger: hold.current,
           start: 'top top',
-          end: () => `+=${innerHeight * travel}`,
-          scrub: true,
-          pin: true,
+          end: () => `+=${hold.current!.offsetHeight - root.current!.offsetHeight}`,
+          scrub: isTouch() ? 0.35 : true,
           // Mede a abertura fixa antes das outras cenas, mesmo quando ready chega depois.
           refreshPriority: 1,
         },
@@ -91,25 +92,27 @@ function Hero({ ready }: { ready: boolean }) {
   }, [ready]);
 
   return (
-    <section className="scene hero" ref={root} data-scene="Início">
-      <Lazy loading={<div className="hero__canvas hero__canvas--fallback" />}>
-        <HeroCloud progress={orbit.current} ready={ready} />
-      </Lazy>
-      <p className="hero__lead hero__fade">
-        Victor Hugo Araujo.
-        <br />
-        Back-end Java em São Paulo, <Clock city={false} />.
-      </p>
-      <h1 className="hero__title">
-        <SplitTitle text="VITU" play={ready} delay={0.05} />
-      </h1>
-      <p className="hero__aside hero__fade">
-        Aberto a vagas e projetos freelance.
-        <br />
-        <a className="hero__cv" href={profile.cv} target="_blank" rel="noreferrer">
-          <Scramble>Currículo em PDF</Scramble> ↗
-        </a>
-      </p>
-    </section>
+    <div className="hold hold--hero" ref={hold}>
+      <section className="scene hero" ref={root} data-scene="Início">
+        <Lazy loading={<div className="hero__canvas hero__canvas--fallback" />}>
+          <HeroCloud progress={orbit.current} ready={ready} />
+        </Lazy>
+        <p className="hero__lead hero__fade">
+          Victor Hugo Araujo.
+          <br />
+          Back-end Java em São Paulo, <Clock city={false} />.
+        </p>
+        <h1 className="hero__title">
+          <SplitTitle text="VITU" play={ready} delay={0.05} />
+        </h1>
+        <p className="hero__aside hero__fade">
+          Aberto a vagas e projetos freelance.
+          <br />
+          <a className="hero__cv" href={profile.cv} target="_blank" rel="noreferrer">
+            <Scramble>Currículo em PDF</Scramble> ↗
+          </a>
+        </p>
+      </section>
+    </div>
   );
 }

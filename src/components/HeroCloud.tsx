@@ -497,6 +497,9 @@ export default function HeroCloud({
     let previous = performance.now();
     let t = 0;
     let scroll = progress.v;
+    let lead = scroll;
+    // no toque a rolagem chega em saltos e pede uma suavização mais longa
+    const follow = fine ? 28 : 15;
     let phase = 0;
     let speed = 0.32;
     const loop = () => {
@@ -508,7 +511,10 @@ export default function HeroCloud({
       // suavização igual em telas de 60 e de 144 Hz
       const k60 = (f: number) => 1 - Math.pow(1 - f, dt * 60);
       if (!reduce) t += dt;
-      scroll += (progress.v - scroll) * (reduce ? 1 : 1 - Math.exp(-14 * dt));
+      // duas etapas: com uma só, cada salto virava um tranco seguido de freada
+      const pull = reduce ? 1 : 1 - Math.exp(-follow * dt);
+      lead += (progress.v - lead) * pull;
+      scroll += (lead - scroll) * pull;
       const p = Math.min(1, scroll * 2.2);
       const ease = p * p * (3 - 2 * p);
 
