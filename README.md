@@ -1,70 +1,62 @@
-# eovitu, portfólio de Victor Hugo Araujo
+# Portfólio de Victor Hugo Araujo
 
-Portfólio de Victor Hugo Araujo, também conhecido como Vitu ou eovitu, em [www.eovitu.com.br](https://www.eovitu.com.br). Apresenta contribuições em backend e interfaces por meio de quatro cases, com textos em português e inglês. O português é o idioma inicial; a preferência salva de inglês é restaurada após a hidratação.
+Código do [eovitu.com.br](https://www.eovitu.com.br), com meus projetos de back-end, apps e sites. O site é em português.
 
-## Executar localmente
+## Rodar localmente
 
-Use Node.js 22.6 ou superior e npm. A integração contínua usa Node 22.
+Use Node.js 22.6 ou superior. O projeto não precisa de variáveis de ambiente.
 
 ```bash
-npm ci --legacy-peer-deps
+npm ci
 npm run dev
 ```
 
-Abra a URL indicada pelo Vite. O portfólio não exige chaves de API nem variáveis de ambiente. O painel de conversa usa respostas locais; links de e-mail abrem o aplicativo do visitante.
+| Comando                | O que faz                                          |
+| ---------------------- | -------------------------------------------------- |
+| `npm run dev`          | Servidor local com recarga                         |
+| `npm run build`        | Checa tipos, gera o bundle e o HTML de cada rota   |
+| `npm run preview`      | Serve o `dist/`                                    |
+| `npm test`             | Testa projetos, cores, títulos e arquivos públicos |
+| `npm run lint`         | ESLint                                             |
+| `npm run format:check` | Prettier                                           |
 
-| Comando                | Finalidade                                       |
-| ---------------------- | ------------------------------------------------ |
-| `npm run dev`          | Desenvolvimento com recarga de módulos           |
-| `npm test`             | Testes Node de conteúdo, rotas, motion e mídia   |
-| `npm run typecheck`    | Verificação TypeScript                           |
-| `npm run lint`         | Verificação ESLint                               |
-| `npm run format:check` | Verificação Prettier                             |
-| `npm run build`        | Tipos, bundles e HTML pré-renderizado em `dist/` |
-| `npm run preview`      | Servir o build local                             |
+A CI roda tipos, lint, testes, formatação e build em cada pull request.
 
-Os testes de contratos de fonte não substituem a revisão em navegador. O [estado atual e os limites de validação](docs/STATUS.md) identificam qual rodada foi verificada.
+## Onde fica cada coisa
 
-## Conteúdo e navegação
+| Caminho                 | Conteúdo                                                        |
+| ----------------------- | --------------------------------------------------------------- |
+| `src/data/projects.ts`  | Projetos, serviços, trajetória e contatos                       |
+| `src/data/pages.ts`     | Título e descrição de cada rota                                 |
+| `src/pages/`            | Uma página por rota                                             |
+| `src/components/`       | Hero em 3D com física, projetos na tela presa, vídeo e lojinha  |
+| `src/lib/`              | Roteador, rolagem, física dos cards e XP                        |
+| `scripts/prerender.mjs` | HTML por rota, dados estruturados, 404, sitemap e `llms.txt`    |
+| `scripts/og.mjs`        | Imagens de preview de link, em `public/og/`                     |
+| `blender/`              | Script do modelo 3D da prancheta do contato                     |
+| `videos/`               | Código dos loops e dos comerciais, renderizados com HyperFrames |
+| `cv/`                   | Fontes do currículo publicado em `public/cv/`                   |
 
-| Rota                    | Conteúdo                                                          |
-| ----------------------- | ----------------------------------------------------------------- |
-| `/`                     | Abertura, projetos, perfil, sobre e contato                       |
-| `/work/emprega-co`      | Projeto voluntário de ONG em desenvolvimento; pagamentos de teste |
-| `/work/torneio-pebolim` | Projeto pessoal de torneios                                       |
-| `/work/doces-da-pati`   | Vitrine de confeitaria para cliente                               |
-| `/work/helppet`         | Projeto acadêmico, com contribuição no gateway Java               |
+React 18, TypeScript e Vite. GSAP e Lenis cuidam da rolagem, three.js do 3D. Quem ativa "reduzir movimento" recebe os projetos em sequência, sem telas presas.
 
-O menu de projetos oferece os quatro capítulos da home, inclusive a partir de um case ou da 404. No mobile, a lista começa recolhida e expande dentro do diálogo com controle de foco. Rotas diretas, âncoras e voltar/avançar do navegador fazem parte do contrato. O currículo editável está em `/cv/victor-hugo-backend.docx`; e-mail, LinkedIn e GitHub estão disponíveis no conteúdo.
+## Adicionar um projeto
 
-Os quatro vídeos começam pelos posters e exigem reprodução explícita. A fonte MP4 só é anexada após play. Vídeos pausam fora da área visível ou ao ocultar a aba, sem retomada automática. Os cases oferecem busca, nova tentativa e fullscreen. HelpPet usa telas recriadas e dados demonstrativos.
+1. Inclua o projeto em `src/data/projects.ts`. A cor precisa ser clara, porque o texto por cima é preto; o teste confere.
+2. Crie o loop de fundo em `videos/loops/<slug>.js` e o comercial em `videos/filmes/<slug>.html`. O `videos/loops.sh` grava em `public/loops/`; o comercial comprimido vai em `public/videos/<slug>.mp4`.
+3. Gere a imagem de preview, que usa a arte do loop:
 
-## Interface e implementação
+```bash
+npm i --no-save playwright-core
+npx playwright-core install chromium
+npm run og
+```
 
-React 18, TypeScript e Vite 5 compõem a aplicação. styled-components define a apresentação; GSAP/ScrollTrigger e Lenis compartilham o relógio de animação. Motion cuida de transições de mídia, e Three.js com React Three Fiber forma a camada visual adiada.
+4. Rode `npm test` e `npm run build`.
 
-O scroll vertical atravessa as mudanças de cor continuamente. O teatro de projetos usa um palco sticky em desktops compatíveis e artigos no fluxo normal em telas menores ou movimento reduzido. A recarga reconstrói fragmentos da seção visível. O navegador restaura a posição inicialmente; durante a coreografia, o snapshot reconcilia a posição se a hidratação mudar a altura do documento. Um gesto encerra essa reconciliação. As poses existentes usam força 0,32 no scroll, 0,55 na chegada explícita e amplitude 25% maior na recarga, sem novos loops ou duração adicional. Diálogos e abertura mantêm seus bloqueios delimitados. Movimento reduzido usa scroll nativo e remove a coreografia espacial.
+## Publicação
 
-A foto de infância usa WebP responsivo e JPEG de fallback. A camada WebGL tem fallback estático, qualidade menor no mobile e pausa em aba oculta. Sem JavaScript, os documentos pré-renderizados mantêm conteúdo e links legíveis. Isso não garante os controles interativos sem JavaScript.
-
-Archivo 400/500 e JetBrains Mono 400 são fontes WOFF2 locais, com `swap` e licenças OFL em `public/fonts/`. Apenas Archivo recebe preload. O chunk adiado de Three.js ainda gera aviso de tamanho no build. As medições locais não comprovam performance em dispositivo real ou produção.
-
-## Publicação e SEO
-
-O build gera HTML da home, dos quatro cases e da 404, com metadados específicos antes de executar JavaScript. O domínio canônico é `https://www.eovitu.com.br`. `vercel.json` define cabeçalhos de segurança e cache; os documentos de rota e `404.html` atendem a navegação sem rewrite genérico. A 404 usa `noindex`.
-
-Ao mudar URLs, alinhe `src/lib/site.ts`, metadados, `public/sitemap.xml`, `public/robots.txt` e `public/llms.txt`. Build local, publicação e verificação de produção são estados distintos. As evidências de motion atualizadas em 11/10 estão em docs/SECTION_MOTION_VALIDATION.md. Para confirmar publicação, compare o SHA da integração contínua com o deploy e o HTML servido.
-
-## Documentação e manutenção
-
-- [Estado atual](docs/STATUS.md): ponto de entrada e pendências.
-- [Arquitetura](docs/ARCHITECTURE.md): responsabilidades e contratos.
-- [Validação de motion por seção](docs/SECTION_MOTION_VALIDATION.md): medições e limites de 10/10.
-- [Guia editorial](docs/EDITORIAL.md): critérios de texto PT/EN.
-- [Validação histórica](docs/VALIDATION.md) e [SEO histórico](docs/SEO.md): evidências das rodadas anteriores.
-
-`src/lib/content.ts` concentra projetos, autoria, mídia e ações públicas. Home e cases ficam em `src/components/`; motion em `src/motion/` e `src/hooks/`; a cena em `src/three/`; mídia em `public/media/`. A referência procedural está em `docs/reference/black-hole.html`.
+A Vercel publica o `dist/`. O `vercel.json` guarda os redirects das rotas antigas (`/work/...`), o cache dos arquivos e os cabeçalhos de segurança. Se o site passar a usar um serviço externo, libere o endereço na `Content-Security-Policy`.
 
 ## Licença
 
-MIT, conforme [LICENSE](LICENSE). As fontes mantêm suas próprias licenças OFL.
+Código sob a [licença MIT](LICENSE). As fontes seguem a SIL Open Font License, com os textos ao lado dos arquivos.
