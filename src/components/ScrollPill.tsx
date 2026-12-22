@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { scrollToY } from '../lib/motion';
+import { onScenesReplaced } from '../lib/usePageScroll';
 import { useRouter } from '../lib/useRouter';
 
 interface Stop {
@@ -47,8 +48,9 @@ export function ScrollPill() {
           : '',
       );
     };
+    let scenes: HTMLElement[] = [];
     const measure = () => {
-      const scenes = [...document.querySelectorAll<HTMLElement>('[data-scene]')];
+      scenes = [...document.querySelectorAll<HTMLElement>('[data-scene]')];
       stops.current = scenes.map((n) => {
         // seção presa pelo ScrollTrigger: quem guarda o lugar dela é o espaçador
         const box = n.closest<HTMLElement>('.pin-spacer') ?? n;
@@ -74,10 +76,12 @@ export function ScrollPill() {
     const first = window.setTimeout(measure, 200);
     const ro = new ResizeObserver(measure);
     ro.observe(document.body);
+    const stop = onScenesReplaced(() => scenes, measure);
     window.addEventListener('scroll', update, { passive: true });
     return () => {
       window.clearTimeout(first);
       ro.disconnect();
+      stop();
       window.removeEventListener('scroll', update);
     };
   }, [path]);

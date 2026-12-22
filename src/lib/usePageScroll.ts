@@ -42,13 +42,24 @@ export function useRuler(marker: RefObject<HTMLElement>) {
   }, [marker]);
 }
 
+/** O filtro de /trabalhos troca as seções sem trocar de página. */
+export function onScenesReplaced(scenes: () => HTMLElement[], again: () => void) {
+  const mo = new MutationObserver(() => {
+    if (scenes().some((s) => !s.isConnected)) again();
+  });
+  mo.observe(document.body, { childList: true, subtree: true });
+  return () => mo.disconnect();
+}
+
 /** Qual seção está no meio da tela. Cada seção vista vale XP. */
 export function useScene(path: string) {
   const [scene, setScene] = useState({ i: 1, total: 1, name: '' });
   useEffect(() => {
     let io: IntersectionObserver | undefined;
-    const id = window.setTimeout(() => {
-      const scenes = [...document.querySelectorAll<HTMLElement>('[data-scene]')];
+    let scenes: HTMLElement[] = [];
+    const watch = () => {
+      io?.disconnect();
+      scenes = [...document.querySelectorAll<HTMLElement>('[data-scene]')];
       io = new IntersectionObserver(
         (entries) =>
           entries.forEach((e) => {
@@ -61,9 +72,15 @@ export function useScene(path: string) {
         { rootMargin: '-50% 0px -50% 0px' },
       );
       scenes.forEach((s) => io!.observe(s));
+    };
+    let stop: (() => void) | undefined;
+    const id = window.setTimeout(() => {
+      watch();
+      stop = onScenesReplaced(() => scenes, watch);
     }, 900);
     return () => {
       window.clearTimeout(id);
+      stop?.();
       io?.disconnect();
     };
   }, [path]);
