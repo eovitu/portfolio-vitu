@@ -161,12 +161,16 @@ export function step(w: World, dt: number, bounce = 0.55): number {
     b.a += b.va * dt;
   }
   for (let it = 0; it < 6; it++) {
+    // sem nenhum contato, as próximas voltas não mudariam nada
+    let touched = false;
     for (let i = 0; i < w.bodies.length; i++) {
       const a = w.bodies[i];
-      const others = [...w.bodies.slice(i + 1), ...w.walls];
-      for (const b of others) {
+      const near = w.bodies.length - i - 1;
+      for (let k = 0; k < near + w.walls.length; k++) {
+        const b = k < near ? w.bodies[i + 1 + k] : w.walls[k - near];
         const h = collide(a, b);
         if (!h) continue;
+        touched = true;
         if (!it && b.im)
           knock = Math.max(knock, -((b.vx - a.vx) * h.nx + (b.vy - a.vy) * h.ny));
         resolve(a, b, h, bounce);
@@ -182,6 +186,7 @@ export function step(w: World, dt: number, bounce = 0.55): number {
       const ys = ps.map((p) => p[1]);
       const edge = (over: number, nx: number, ny: number, at: P[]) => {
         if (over <= 0) return;
+        touched = true;
         a.x += nx * over;
         a.y += ny * over;
         const still = box(a.x, a.y, 1, 1, true);
@@ -226,6 +231,7 @@ export function step(w: World, dt: number, bounce = 0.55): number {
         ps.filter((p) => p[1] > w.top),
       );
     }
+    if (!touched) break;
   }
   return knock;
 }

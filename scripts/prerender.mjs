@@ -60,27 +60,30 @@ const projectBody = (p) =>
 // ---- dados estruturados
 /** Quando os vídeos dos projetos foram publicados. */
 const VIDEOS_DATE = '2026-12-22T00:00:00-03:00';
+/** Imagem que o Google deve usar na miniatura da busca. */
+const SQUARE = abs('/og/home-quadrada.jpg');
 const personId = abs('/#victor');
 const person = {
   '@type': 'Person',
   '@id': personId,
   name: profile.name,
-  alternateName: ['Vitu', 'eovitu'],
+  alternateName: ['eovitu', 'Vitu'],
+  description: pageMeta('/').description,
   jobTitle: profile.role,
   url: abs('/'),
-  image: abs('/og/home.jpg'),
+  image: SQUARE,
   email: `mailto:${profile.email}`,
   address: { '@type': 'PostalAddress', addressLocality: 'São Paulo', addressCountry: 'BR' },
   alumniOf: { '@type': 'EducationalOrganization', name: 'SENAI Suíço-Brasileira' },
   sameAs: profile.socials.map((s) => s.href),
-  knowsAbout: stack,
+  knowsAbout: [...stack, 'APIs REST', 'Spring Security', 'Spring AI', 'microsserviços'],
 };
 const website = {
   '@type': 'WebSite',
   '@id': abs('/#site'),
   url: abs('/'),
-  name: 'Vitu',
-  alternateName: 'Portfólio de Victor Hugo Araujo',
+  name: 'eovitu',
+  alternateName: ['Vitu', 'Victor Hugo Araujo', 'eovitu.com.br'],
   inLanguage: 'pt-BR',
   publisher: { '@id': personId },
 };
@@ -106,8 +109,20 @@ const page = (type, path, extra = {}) => ({
 const routes = [
   {
     path: '/',
-    body: `<h1>${esc(profile.name)}, o Vitu</h1><p>${esc(profile.role)} em São Paulo. Aberto a vagas e projetos freelance.</p><h2>Trabalhos</h2>${list}<h2>Como eu trabalho</h2>${ul(steps.map((s) => `${esc(s.title)}: ${plain(s.text)}`))}<h2>No que eu ajudo</h2>${ul(services.map((s) => `${esc(s.title)}: ${plain(s.text)}`))}${contact}`,
-    graph: [website, person],
+    body: `<h1>${esc(profile.name)}, o eovitu</h1><p>${esc(profile.role)} júnior em São Paulo, também conhecido como Vitu. Aberto a vagas e projetos freelance.</p><h2>Trabalhos</h2>${list}<h2>Como eu trabalho</h2>${ul(steps.map((s) => `${esc(s.title)}: ${plain(s.text)}`))}<h2>No que eu ajudo</h2>${ul(services.map((s) => `${esc(s.title)}: ${plain(s.text)}`))}${contact}`,
+    graph: [
+      website,
+      person,
+      page('WebPage', '/', {
+        about: { '@id': personId },
+        primaryImageOfPage: {
+          '@type': 'ImageObject',
+          url: SQUARE,
+          width: 1200,
+          height: 1200,
+        },
+      }),
+    ],
   },
   {
     path: '/trabalhos',
@@ -199,7 +214,7 @@ function render({ path, body, graph, meta = pageMeta(path), index = true }) {
     `<meta name="description" content="${esc(meta.description)}" />`,
     `<meta name="robots" content="${index ? 'index, follow, max-image-preview:large' : 'noindex, follow'}" />`,
     '<meta property="og:type" content="website" />',
-    '<meta property="og:site_name" content="Vitu" />',
+    '<meta property="og:site_name" content="eovitu" />',
     '<meta property="og:locale" content="pt_BR" />',
     `<meta property="og:title" content="${esc(meta.title)}" />`,
     `<meta property="og:description" content="${esc(meta.description)}" />`,
@@ -251,8 +266,11 @@ writeFileSync(
   join(dist, 'sitemap.xml'),
   [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...routes.map((r) => `  <url><loc>${abs(r.path)}</loc></url>`),
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
+    ...routes.map((r) => {
+      const image = r.path === '/' ? SQUARE : abs(pageMeta(r.path).image);
+      return `  <url><loc>${abs(r.path)}</loc><image:image><image:loc>${image}</image:loc></image:image></url>`;
+    }),
     '</urlset>',
     '',
   ].join('\n'),
@@ -261,15 +279,37 @@ writeFileSync(
 writeFileSync(
   join(dist, 'llms.txt'),
   [
-    `# ${profile.name} (Vitu)`,
+    `# eovitu (${profile.name})`,
     '',
     `> ${pageMeta('/').description}`,
     '',
     about,
     '',
+    '## Dados principais',
+    '',
+    `- Nome: ${profile.name}, também conhecido como eovitu ou Vitu`,
+    `- Cargo: ${profile.role} júnior`,
+    '- Local: São Paulo, SP, Brasil',
+    '- Disponibilidade: aberto a vagas de back-end Java e projetos freelance',
+    `- Tecnologias: ${stack.join(', ')}`,
+    '',
+    '## Experiência e formação',
+    '',
+    ...timeline.map((t) => `- ${t.year}: ${t.title}. ${t.place}.`),
+    '- A Emprega.co é um negócio de impacto social de Paraisópolis, em São Paulo.',
+    '',
     '## Projetos',
     '',
-    ...projects.map((p) => `- [${p.name}](${abs(`/trabalhos/${p.slug}`)}): ${p.tagline}`),
+    ...projects.map((p) =>
+      [
+        `- [${p.name}](${abs(`/trabalhos/${p.slug}`)}): ${p.tagline}`,
+        `Papel: ${p.role}.`,
+        `Tecnologias: ${p.stack.join(', ')}.`,
+        p.repo ? `Código: ${p.repo}` : '',
+      ]
+        .filter(Boolean)
+        .join(' '),
+    ),
     '',
     '## Páginas',
     '',

@@ -35,7 +35,7 @@ export function Footer() {
       <p className="footer__meta mono">
         <Clock />
         <span>
-          © {year.format(new Date())} {profile.name}
+          © {year.format(new Date())} {profile.name} (eovitu)
         </span>
       </p>
       <div className="footer__giant" aria-hidden="true">
