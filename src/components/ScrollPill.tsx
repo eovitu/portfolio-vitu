@@ -52,8 +52,8 @@ export function ScrollPill() {
     const measure = () => {
       scenes = [...document.querySelectorAll<HTMLElement>('[data-scene]')];
       stops.current = scenes.map((n) => {
-        // seção presa pelo ScrollTrigger: quem guarda o lugar dela é o espaçador
-        const box = n.closest<HTMLElement>('.pin-spacer') ?? n;
+        // seção presa na tela: quem guarda o lugar dela é a caixa em volta
+        const box = n.closest<HTMLElement>('.hold, .pin-spacer') ?? n;
         const top = box.getBoundingClientRect().top + scrollY;
         const stage = n.closest<HTMLElement>('.stage');
         if (!stage || !n.offsetHeight) return { name: n.dataset.scene ?? '', top, to: top };

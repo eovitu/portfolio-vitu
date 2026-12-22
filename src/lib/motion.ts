@@ -23,6 +23,9 @@ export { gsap, ScrollTrigger };
 export const prefersReduced = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/** Celular e tablet: a rolagem é do sistema e chega ao site em saltos. */
+export const isTouch = () => window.matchMedia('(hover: none)').matches;
+
 let lenis: Lenis | null = null;
 let locked = false;
 

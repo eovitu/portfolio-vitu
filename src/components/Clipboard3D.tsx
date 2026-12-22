@@ -130,7 +130,7 @@ function drawPaper(ctx: CanvasRenderingContext2D, note: Note, caretOn: boolean) 
   }
 
   // assinatura no rodapé
-  ctx.font = '600 28px "JetBrains Mono", monospace';
+  ctx.font = '600 24px "JetBrains Mono", monospace';
   ctx.fillStyle = '#333333';
   ctx.fillText('CLIQUE NUM CAMPO PARA ESCREVER, ARRASTE PARA VIRAR', 180, PH - 60);
 }
@@ -298,6 +298,8 @@ export const Clipboard3D = forwardRef<
     let spin = 0;
     let vel = 0;
     let drag: { x: number; startX: number; startY: number; moved: boolean } | null = null;
+    // o último toque foi um arraste: o clique que vem depois dele não conta
+    let dragged = false;
     const ray = new Raycaster();
     const ndc = new Vector2();
 
@@ -324,12 +326,17 @@ export const Clipboard3D = forwardRef<
       vel = 0;
       el.setPointerCapture(e.pointerId);
     };
-    const up = (e: PointerEvent) => {
-      if (!drag) return;
-      const wasDrag = drag.moved;
+    const up = () => {
+      dragged = !!drag?.moved;
       drag = null;
-      if (wasDrag) return;
-      // clique: descobre em qual campo do papel caiu
+    };
+    // Alguns celulares ignoram o cancelamento do `pointerdown` e mandam um
+    // `mousedown` depois do toque. Sem isto, ele tira o foco e fecha o teclado.
+    const keepFocus = (e: MouseEvent) => e.preventDefault();
+    // O foco vai no `click`, que é o último evento do toque.
+    const click = (e: MouseEvent) => {
+      if (dragged) return;
+      // descobre em qual campo do papel caiu
       if (Math.cos(spin) < 0) return;
       const r = el.getBoundingClientRect();
       ndc.set(
@@ -345,6 +352,8 @@ export const Clipboard3D = forwardRef<
     window.addEventListener('pointermove', move);
     el.addEventListener('pointerdown', down);
     el.addEventListener('pointerup', up);
+    el.addEventListener('mousedown', keepFocus);
+    el.addEventListener('click', click);
 
     let onScreen = true;
     const io = new IntersectionObserver(([e]) => (onScreen = e.isIntersecting));
@@ -423,6 +432,8 @@ export const Clipboard3D = forwardRef<
       window.removeEventListener('pointermove', move);
       el.removeEventListener('pointerdown', down);
       el.removeEventListener('pointerup', up);
+      el.removeEventListener('mousedown', keepFocus);
+      el.removeEventListener('click', click);
       scene.traverse((o) => {
         if (o instanceof Mesh) o.geometry.dispose();
       });

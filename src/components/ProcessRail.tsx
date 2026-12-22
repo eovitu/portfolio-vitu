@@ -5,9 +5,11 @@ import { Keyed } from './ui';
 
 /**
  * "Como eu trabalho". No computador as etapas correm para o lado; em telas
- * menores viram um baralho que a rolagem (ou o toque) vai passando.
+ * menores viram um baralho: a rolagem (ou o toque) escolhe a carta e ela voa
+ * no próprio ritmo.
  */
 export function ProcessRail() {
+  const hold = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(0);
@@ -61,20 +63,20 @@ export function ProcessRail() {
       },
       root,
     );
-    // Telas menores: um baralho. Cada trecho de rolagem joga a carta de cima para o lado.
+    // Telas menores: um baralho. Cada trecho de rolagem é de uma carta.
     ctx.add(
       '(min-height: 511px) and (prefers-reduced-motion: no-preference) and (max-width: 900px), (min-height: 511px) and (prefers-reduced-motion: no-preference) and (max-height: 680px)',
       () => {
         const el = root.current!;
         const cards = [...track.current!.children] as HTMLElement[];
         const last = cards.length - 1;
+        const box = hold.current!;
         el.classList.add('rail--deck');
-        const deal = (progress: number) => {
-          const pos = progress * last;
-          const whole = Math.min(last - 1, Math.floor(pos));
-          // a carta descansa um pouco antes de voar, para dar tempo de ler
-          const raw = Math.max(0, (pos - whole - 0.3) / 0.7);
-          const at = whole + raw * raw * (3 - 2 * raw);
+        // quem prende a tela é o CSS (.hold--deck): no iPhone, prender por script dá tranco
+        box.classList.add('hold--deck');
+        const deck = { at: 0 };
+        const deal = () => {
+          const { at } = deck;
           cards.forEach((card, i) => {
             const side = i % 2 ? 1 : -1;
             const depth = i - at;
@@ -89,27 +91,41 @@ export function ProcessRail() {
               autoAlpha: depth > 3.5 || gone >= 1 ? 0 : 1,
             });
           });
-          setStep(Math.round(at));
         };
-        deal(0);
+        deal();
+        let current = 0;
+        const pick = (progress: number) => {
+          const i = Math.min(last, Math.floor(progress * cards.length));
+          if (i === current) return;
+          current = i;
+          setStep(i);
+          gsap.to(deck, {
+            at: i,
+            duration: 0.65,
+            ease: 'power3.out',
+            overwrite: true,
+            onUpdate: deal,
+          });
+        };
         const st = ScrollTrigger.create({
-          trigger: el,
+          trigger: box,
           start: 'top top',
-          end: () => `+=${innerHeight * 0.45 * last}`,
-          pin: true,
-          scrub: true,
-          onUpdate: (s) => deal(s.progress),
+          end: () => `+=${box.offsetHeight - el.offsetHeight}`,
+          onUpdate: (s) => pick(s.progress),
+          onRefresh: (s) => pick(s.progress),
         });
         // tocar no baralho também passa a carta
         const next = () => {
-          const i = Math.min(last, Math.round(st.progress * last) + 1);
-          scrollToY(st.start + ((st.end - st.start) * i) / last, true);
+          const i = Math.min(last, current + 1);
+          scrollToY(st.start + ((st.end - st.start) * (i + 0.5)) / cards.length, true);
         };
-        const deck = track.current!;
-        deck.addEventListener('click', next);
+        const pile = track.current!;
+        pile.addEventListener('click', next);
         return () => {
-          deck.removeEventListener('click', next);
+          pile.removeEventListener('click', next);
+          gsap.killTweensOf(deck);
           el.classList.remove('rail--deck');
+          box.classList.remove('hold--deck');
           st.kill();
           gsap.set(cards, { clearProps: 'all' });
         };
@@ -120,30 +136,32 @@ export function ProcessRail() {
   }, []);
 
   return (
-    <section className="scene rail" ref={root} data-scene="Processo">
-      <div className="rail__head">
-        <h2>Como eu trabalho</h2>
-        <div className="rail__stages mono" aria-hidden="true">
-          {process.map((p, i) => (
-            <span key={p.n} className={i <= step ? 'is-on' : ''}>
-              {p.n}
-            </span>
+    <div className="hold hold--rail" ref={hold}>
+      <section className="scene rail" ref={root} data-scene="Processo">
+        <div className="rail__head">
+          <h2>Como eu trabalho</h2>
+          <div className="rail__stages mono" aria-hidden="true">
+            {process.map((p, i) => (
+              <span key={p.n} className={i <= step ? 'is-on' : ''}>
+                {p.n}
+              </span>
+            ))}
+          </div>
+        </div>
+        <div className="rail__track" ref={track}>
+          {process.map((p) => (
+            <article className="rail__card" key={p.n}>
+              <span className="rail__n">{p.n}</span>
+              <div>
+                <h3>{p.title}</h3>
+                <p>
+                  <Keyed text={p.text} />
+                </p>
+              </div>
+            </article>
           ))}
         </div>
-      </div>
-      <div className="rail__track" ref={track}>
-        {process.map((p) => (
-          <article className="rail__card" key={p.n}>
-            <span className="rail__n">{p.n}</span>
-            <div>
-              <h3>{p.title}</h3>
-              <p>
-                <Keyed text={p.text} />
-              </p>
-            </div>
-          </article>
-        ))}
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }
