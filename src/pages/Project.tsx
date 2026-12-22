@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { nextProject, type Project as P } from '../data/projects';
 import { Cover } from '../components/Cover';
+import { Demo } from '../components/Demo';
 import { Film } from '../components/Film';
 import { Flow } from '../components/Flow';
 import { Counter, Scramble, SplitTitle, Words } from '../components/ui';
@@ -50,6 +51,8 @@ export function Project({ project: p }: { project: P }) {
       </section>
 
       <Film project={p} />
+
+      {p.demo && <Demo demo={p.demo} />}
 
       <section className="scene scene--short project__flow" data-scene="Caminho">
         <h2>{p.flowTitle}</h2>

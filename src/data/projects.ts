@@ -12,6 +12,17 @@ export interface FlowStep {
   detail: string;
 }
 
+/** Demonstração pública, com uma conta de teste que pode aparecer no site. */
+interface Demo {
+  url: string;
+  user: string;
+  password: string;
+  notice: string;
+  steps: string[];
+  /** O que acontece depois do último passo. */
+  after: { title: string; text: string };
+}
+
 export interface Project {
   slug: string;
   name: string;
@@ -37,6 +48,7 @@ export interface Project {
   /** Site no ar, quando existe. */
   live?: string;
   liveLabel?: string;
+  demo?: Demo;
   /** Repositório público, quando existe. */
   repo?: string;
 }
@@ -127,12 +139,28 @@ export const projects: Project[] = [
       { name: 'RabbitMQ', detail: 'Publicado só depois da confirmação' },
     ],
     metrics: [
-      { value: 154, suffix: '', label: 'testes de unidade e integração' },
+      { value: 159, suffix: '', label: 'testes de unidade e integração' },
       { value: 15, suffix: ' min', label: 'de reserva de estoque por pedido' },
       { value: 8, suffix: '', label: 'migrations versionadas no Flyway' },
     ],
     featured: true,
     repo: 'https://github.com/eovitu/spring-ecommerce-api',
+    demo: {
+      url: 'https://ecommerce-api-demo-d0po.onrender.com',
+      user: 'demo@example.com',
+      password: 'Demo@2026',
+      notice: 'Servidor gratuito: a primeira abertura pode levar uns 2 minutos.',
+      steps: [
+        'Faça login em POST /auth/login com o usuário e a senha de teste.',
+        'Copie o token da resposta, clique em Authorize e cole.',
+        'Copie o id de um produto em GET /api/v1/products.',
+        'Crie um pedido em POST /orders com esse id.',
+      ],
+      after: {
+        title: 'E depois de 15 minutos?',
+        text: 'O pedido segura o estoque por 15 minutos. Sem pagamento, ele é cancelado, o estoque volta e um evento vai para o RabbitMQ.',
+      },
+    },
   },
   {
     slug: 'vela-atendimento',
