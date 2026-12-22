@@ -37,6 +37,9 @@ export interface ClipboardHandle {
 const PW = 1024;
 const PH = 1325;
 
+/** O modelo não segura a prancheta além disso. */
+const MODEL_WAIT = 2500;
+
 /** Desenha o papel: pautas, campos e o texto que a pessoa digitou. */
 function drawPaper(ctx: CanvasRenderingContext2D, note: Note, caretOn: boolean) {
   ctx.fillStyle = '#f4f4f2';
@@ -161,6 +164,8 @@ export const Clipboard3D = forwardRef<
       el.classList.add('clip3d--off');
       return;
     }
+    // a conferência de erros espera a placa de vídeo e trava a tela
+    renderer.debug.checkShaderErrors = import.meta.env.DEV;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = SRGBColorSpace;
     el.appendChild(renderer.domElement);
@@ -184,10 +189,10 @@ export const Clipboard3D = forwardRef<
     clip.position.y = 2.05;
     rig.add(clip);
     let disposed = false;
-    loadModel('/models/clipboard.glb')
-      .then((model) => {
+    const model = loadModel('/models/clipboard.glb')
+      .then((loaded) => {
         if (disposed) return;
-        const m = model.clone(true);
+        const m = loaded.clone(true);
         const b = m.getObjectByName('Board');
         const c = m.getObjectByName('Clip');
         if (b) rig.add(b);
@@ -230,10 +235,12 @@ export const Clipboard3D = forwardRef<
 
     // papel
     const canvas = document.createElement('canvas');
-    canvas.width = PW * 2;
-    canvas.height = PH * 2;
+    // o papel sobe para a placa de vídeo a cada letra; no celular, 1x já é nítido
+    const sharp = window.innerWidth < 768 ? 1 : 2;
+    canvas.width = PW * sharp;
+    canvas.height = PH * sharp;
     const ctx = canvas.getContext('2d')!;
-    ctx.scale(2, 2);
+    ctx.scale(sharp, sharp);
     const tex = new CanvasTexture(canvas);
     tex.colorSpace = SRGBColorSpace;
     tex.anisotropy = 8;
@@ -381,7 +388,18 @@ export const Clipboard3D = forwardRef<
     document.fonts.ready.then(() => {
       lastDraw = null;
     });
-    loop();
+    // Só desenha quando os shaders estão prontos: compilar no primeiro quadro
+    // congelava a cortina de troca de página.
+    el.style.opacity = '0';
+    void Promise.race([model, new Promise((r) => setTimeout(r, MODEL_WAIT))])
+      .then(async () => {
+        if (!disposed) await renderer.compileAsync(scene, camera);
+      })
+      .then(() => {
+        if (disposed) return;
+        loop();
+        gsap.to(el, { opacity: 1, duration: reduce ? 0 : 0.5, ease: 'power2.out' });
+      });
 
     api.current.send = () =>
       new Promise<void>((resolve) => {

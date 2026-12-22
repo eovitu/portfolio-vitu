@@ -24,8 +24,22 @@ import { getSave } from '../lib/xp';
 const CW = 520;
 const CH = 680;
 
+/** Fontes dos cartazes. Desenhar antes delas daria trabalho em dobro. */
+const fontsReady = () =>
+  Promise.allSettled([
+    document.fonts.load('700 100px "Inter Tight Variable"'),
+    document.fonts.load('italic 34px "Instrument Serif"'),
+    document.fonts.load('500 26px "JetBrains Mono"'),
+  ]);
+
+/** Cartazes prontos, para a volta à home não desenhar tudo outra vez. */
+const drawn = new Map<string, HTMLCanvasElement>();
+
 /** Cartaz de um projeto: número, nome grande, categoria e ano. Desenhado em canvas. */
 function poster(p: Project, i: number, accent = false, skin = '') {
+  const id = `${p.slug}:${accent ? 'azul' : skin}`;
+  const ready = drawn.get(id);
+  if (ready) return ready;
   const c = document.createElement('canvas');
   c.width = CW;
   c.height = CH;
@@ -74,7 +88,12 @@ function poster(p: Project, i: number, accent = false, skin = '') {
   ctx.textAlign = 'right';
   ctx.fillText('VER ↗', CW - 34, CH - 56);
 
-  const t = new CanvasTexture(c);
+  drawn.set(id, c);
+  return c;
+}
+
+function posterTexture() {
+  const t = new CanvasTexture(document.createElement('canvas'));
   t.colorSpace = SRGBColorSpace;
   t.anisotropy = 4;
   return t;
@@ -160,6 +179,8 @@ export default function HeroCloud({
     } catch {
       return;
     }
+    // a conferência de erros espera a placa de vídeo e trava a tela
+    renderer.debug.checkShaderErrors = import.meta.env.DEV;
     el.appendChild(renderer.domElement);
 
     const scene = new Scene();
@@ -177,9 +198,11 @@ export default function HeroCloud({
 
     const geo = slab(1.3, 1.7, 0.09, 0.15);
     let skin = getSave().worn.cartaz ?? '';
-    const textures = projects.map((p, i) => poster(p, i, false, skin));
-    // versão azul do cartaz, para quando o mouse está em cima
-    const accents = projects.map((p, i) => poster(p, i, true));
+    const textures = projects.map(posterTexture);
+    // versão azul do cartaz, para quando o mouse está em cima (no toque não existe)
+    const accents = fine ? projects.map(posterTexture) : [];
+    // cartazes já desenhados e na placa de vídeo
+    let painted = 0;
     const cards: Card[] = projects.map((p, i) => {
       const mesh = new Mesh(geo, [
         new MeshBasicMaterial({ map: textures[i] }),
@@ -269,12 +292,12 @@ export default function HeroCloud({
       for (let i = 0; i < 40; i++) step(world, 1 / 120, 0);
     };
 
-    let sized = false;
+    let sized = '';
     const resize = () => {
       const w = section.clientWidth;
       const h = section.clientHeight;
-      if (!w || !h) return;
-      sized = true;
+      if (!w || !h || sized === `${w}x${h}`) return;
+      sized = `${w}x${h}`;
       mobile = w < 768 || w < h;
       // Limita o custo em telas 4K e reserva espaço para os controles inferiores.
       renderer.setDrawingBufferSize(
@@ -507,7 +530,7 @@ export default function HeroCloud({
       const wanted = getSave().worn.cartaz ?? '';
       if (wanted !== skin) {
         skin = wanted;
-        paintAll();
+        paint();
       }
       if (!reduce && ease < 1) simulate(dt || 1 / 120, ease ? null : hit);
 
@@ -545,29 +568,44 @@ export default function HeroCloud({
           c.tilt.y * flat - Math.sin(a) * 0.54 * ease * (1 - c.hover),
           Math.atan2(Math.sin(b.a), Math.cos(b.a)) * flat + (1 - e) * (i % 2 ? 0.9 : -0.9),
         );
-        c.mesh.visible = k > 0;
+        c.mesh.visible = k > 0 && i < painted;
         c.mesh.scale.setScalar((size + (scale - size) * ease) * grow);
       });
 
       renderer.render(scene, camera);
     };
-    const paintAll = () => {
-      projects.forEach((p, i) => {
-        textures[i].image = poster(p, i, false, skin).image;
-        textures[i].needsUpdate = true;
-        accents[i].image = poster(p, i, true).image;
-        accents[i].needsUpdate = true;
-      });
+    let alive = true;
+    let queue: (() => void)[] = [];
+    /** Desenha e sobe um cartaz por quadro. Todos de uma vez travariam a animação. */
+    const paint = () => {
+      const put = (texture: CanvasTexture, canvas: HTMLCanvasElement) => {
+        texture.image = canvas;
+        texture.needsUpdate = true;
+        renderer.initTexture(texture);
+      };
+      queue = [
+        ...projects.map((p, i) => () => {
+          put(textures[i], poster(p, i, false, skin));
+          painted = Math.max(painted, i + 1);
+        }),
+        ...accents.map((texture, i) => () => put(texture, poster(projects[i], i, true))),
+      ];
     };
-    // espera as fontes para o texto dos cartazes sair certo e a medida do título também
-    document.fonts.ready.then(() => {
-      paintAll();
+    let raf2 = 0;
+    const work = () => {
+      raf2 = requestAnimationFrame(work);
+      queue.shift()?.();
+    };
+    fontsReady().then(() => {
+      if (!alive) return;
+      // com a fonte certa, o obstáculo do título muda de tamanho
+      sized = '';
       resize();
+      paint();
+      work();
     });
-    // sobe texturas e compila os shaders agora, atrás do loader, para o primeiro
-    // hover e o primeiro scroll não engasgarem
-    [...textures, ...accents].forEach((tx) => renderer.initTexture(tx));
-    renderer.compile(scene, camera);
+    // compila os shaders agora, atrás do loader, sem parar a tela
+    void renderer.compileAsync(scene, camera);
     const io = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       cancelAnimationFrame(raf);
@@ -576,7 +614,9 @@ export default function HeroCloud({
     io.observe(section);
 
     return () => {
+      alive = false;
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(raf2);
       ro.disconnect();
       io.disconnect();
       section.removeEventListener('pointermove', onMove);
