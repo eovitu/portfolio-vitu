@@ -1,0 +1,74 @@
+<!-- 1080x1920 -->
+<!--midia--><div class="v fundo sobe" id="w-hero"><video id="v-hero" src="assets/site/hero.mp4" data-start="0" data-duration="3" data-track-index="2" muted playsinline></video></div><div class="v fundo"><video id="l0" src="assets/site/loop-emprega-co.mp4" data-start="7.0" data-duration="1.5" data-track-index="2" muted playsinline></video></div><div class="v tela" id="tela0"><video id="c0" src="assets/site/com-emprega-co.mp4" data-start="7.0" data-duration="1.5" data-track-index="3" muted playsinline></video></div><div class="v fundo"><video id="l1" src="assets/site/loop-doces-da-pati.mp4" data-start="8.5" data-duration="1.5" data-track-index="2" muted playsinline></video></div><div class="v tela" id="tela1"><video id="c1" src="assets/site/com-doces-da-pati.mp4" data-start="8.5" data-duration="1.5" data-track-index="3" muted playsinline></video></div><div class="v fundo"><video id="l2" src="assets/site/loop-wordbomb-helper.mp4" data-start="10.0" data-duration="1.5" data-track-index="2" muted playsinline></video></div><div class="v tela" id="tela2"><video id="c2" src="assets/site/com-wordbomb-helper.mp4" data-start="10.0" data-duration="1.5" data-track-index="3" muted playsinline></video></div><div class="v fundo"><video id="l3" src="assets/site/loop-viudes-pratas.mp4" data-start="11.5" data-duration="1.5" data-track-index="2" muted playsinline></video></div><div class="v tela" id="tela3"><video id="c3" src="assets/site/com-viudes-pratas.mp4" data-start="11.5" data-duration="1.5" data-track-index="3" muted playsinline></video></div><div class="v fundo"><video id="l4" src="assets/site/loop-atlas.mp4" data-start="13.0" data-duration="1.5" data-track-index="2" muted playsinline></video></div><div class="v tela" id="tela4"><video id="c4" src="assets/site/com-atlas.mp4" data-start="13.0" data-duration="1.5" data-track-index="3" muted playsinline></video></div><div class="v fundo" id="w-peb"><video id="v-peb" src="assets/site/loop-torneio-pebolim.mp4" data-start="14.5" data-duration="4" data-track-index="2" muted playsinline></video></div><div class="v fundo" id="w-api"><video id="v-api" src="assets/site/loop-ecommerce-api.mp4" data-start="18.5" data-duration="4" data-track-index="2" muted playsinline></video></div><div class="v loja" id="w-loja"><video id="v-loja" src="assets/site/loja.mp4" data-start="22.5" data-duration="5" data-track-index="2" muted playsinline></video></div><div class="v fundo sobe" id="w-grav"><video id="v-grav" src="assets/site/gravidade.mp4" data-start="27.5" data-duration="3" data-track-index="2" muted playsinline></video></div><div class="v fundo sobe2" id="w-bar"><video id="v-bar" src="assets/site/baralho.mp4" data-start="30.5" data-duration="4" data-track-index="2" muted playsinline></video></div><!--/midia-->
+<style>
+#root { background: #111; width: 1080px; height: 1920px; --a: #2f4bff; --l: #8c9cff; }
+#filme { z-index: 5; }
+.v { position: absolute; overflow: hidden; } .v video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.fundo { inset: 0; } .sobe { top: -150px; bottom: 150px; } .sobe2 { top: -330px; bottom: 330px; }
+.tela { z-index: 2; left: 50px; top: 400px; width: 980px; height: 551px; border-radius: 36px; border: 6px solid #0b0b0b; }
+.loja { z-index: 2; left: 140px; top: 390px; width: 800px; height: 1290px; border-radius: 64px; border: 10px solid #0b0b0b; } .loja video { object-position: top; }
+.esc { background: linear-gradient(#0b0b0bcc, #0b0b0b66 45%, #0b0b0bb0); }
+.nome { position: absolute; left: 56px; top: 230px; font-size: 134px; font-weight: 700; letter-spacing: -.065em; line-height: 1; white-space: nowrap; }
+.g { position: absolute; font-weight: 800; letter-spacing: -.08em; line-height: .85; white-space: nowrap; }
+.chip { position: absolute; padding: 20px 34px 24px; border-radius: 26px; font-size: 62px; font-weight: 700; letter-spacing: -.05em; background: #ededeb; color: #0b0b0b; }
+.bal { position: absolute; visibility: hidden; padding: 30px 44px 36px; border: 6px solid #0b0b0b; border-radius: 52px; font-size: 72px; font-weight: 700; letter-spacing: -.05em; line-height: 1.02; background: #ededeb; color: #0b0b0b; text-wrap: balance; width: max-content; }
+.bal.a { background: #2f4bff; color: #fff; }
+.bal::after { content: ''; position: absolute; left: var(--tx, 130px); width: 44px; height: 44px; background: inherit; border: solid #0b0b0b; border-width: 0 6px 6px 0; bottom: -28px; transform: rotate(45deg) skew(12deg, 12deg); }
+#boneco { position: absolute; left: 0; top: 0; width: 360px; height: 474px; overflow: visible; }
+</style>
+<section class="s" id="s2" style="background:#2f4bff"><div class="g" id="vitu" style="left:36px;top:250px;font-size:490px;color:#ededeb">VITU</div><div class="chip" id="k0" style="left:44px;top:735px">Java</div><div class="chip" id="k1" style="left:246px;top:735px">Spring Boot</div><div class="chip" id="k2" style="left:650px;top:735px;background:#0b0b0b;color:#ededeb">PostgreSQL</div></section>
+<section class="s" id="p0"><div class="nome" id="n0" style="color:#FF8A4C">Emprega.co</div></section><section class="s" id="p1"><div class="nome" id="n1" style="color:#FF7EB3">Doces da Pati</div></section><section class="s" id="p2"><div class="nome" id="n2" style="color:#FFD23F">WordBomb</div></section><section class="s" id="p3"><div class="nome" id="n3" style="color:#D3DEEA">Viude’s Pratas</div></section><section class="s" id="p4"><div class="nome" id="n4" style="color:#B9B0FF">Atlas</div></section>
+<section class="s esc" id="s4"><div class="g" id="n153" style="left:30px;top:270px;font-size:560px;color:#ededeb">153</div><div class="nome" id="t153" style="top:790px;font-size:76px;color:#ededeb">testes das regras</div></section>
+<section class="s esc" id="s5"><div class="g" id="e1" style="left:50px;top:280px;font-size:230px;color:#b8f04a">Pedido</div><div class="g" id="e2" style="left:50px;top:500px;font-size:230px;color:#b8f04a">entrou,</div><div class="g" id="e3" style="left:50px;top:730px;font-size:150px;color:#ededeb">estoque preso.</div></section>
+<section class="s" id="s6" style="z-index:-1"></section>
+<section class="s" id="s9" style="background:#2f4bff"><div class="g" id="f1" style="left:44px;top:330px;font-size:320px;color:#ededeb">eovitu</div><div class="g" id="f2" style="left:52px;top:640px;font-size:190px;color:#0b0b0b">.com.br</div><div class="chip" id="f3" style="left:56px;top:900px;font-size:50px">Back-end Java, São Paulo</div></section>
+<div id="baloes"></div>
+<svg id="boneco" viewBox="0 -8 120 158"><g id="tudo"><g class="r" id="r-capa"></g><g id="perna0"></g><g id="perna1"></g><g id="b0"></g><g id="b1"></g><rect x="22" y="32" width="76" height="94" rx="32" fill="#ededeb" stroke="#0b0b0b" stroke-width="4"/><g id="olhos" fill="#0b0b0b"><ellipse cx="45" cy="70" rx="6" ry="9"/><ellipse cx="75" cy="70" rx="6" ry="9"/></g><path id="riso" d="M54 85q6 5 12 0" fill="none" stroke="#0b0b0b" stroke-width="3" stroke-linecap="round"/><ellipse id="boca" cx="60" cy="87" rx="6" ry="5" fill="#0b0b0b"/><g class="r" id="r-camisa"></g><g class="r" id="r-redondo"></g><g class="r" id="r-pixel"></g><g class="r" id="r-bone"></g><g class="r" id="r-fones"></g><g class="r" id="r-coroa"></g></g></svg>
+<script src="lib/roupas.js"></script><script src="lib/falas.js"></script>
+<script>
+const limb = (d) => `<path d="${d}" fill="none" stroke="#0b0b0b" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#ededeb" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+$('#perna0').innerHTML = limb('M46 122v20h-8'); $('#perna1').innerHTML = limb('M74 122v20h8'); $('#b0').innerHTML = limb('M23 92 8 106'); $('#b1').innerHTML = limb('M97 92l15 14');
+Object.keys(roupas).forEach((k) => ($('#r-' + k).innerHTML = roupas[k]));
+// onde o boneco fica: [início, x, y dos pés, escala, giro, roupas, braços]
+const poses = [
+  [0, 690, 1690, 1, 0, '', 'susto'], [3, 90, 1690, 1.15, 0, 'bone', 'aceno'], [5.1, 90, 1690, 1.15, 0, 'bone', 'orgulho'], [7, 60, 1690, 1, 0, 'pixel', 'aponta'], [9.5, 60, 1690, 1, 0, 'pixel', 'orgulho'], [11.9, 60, 1690, 1, 0, 'pixel', 'dunno'],
+  [14.5, 60, 1690, 1.05, 0, 'camisa', 'aponta'], [16.6, 60, 1690, 1.05, 0, 'camisa', 'festa'], [18.5, 60, 1690, 1.05, 0, 'redondo', 'aponta'], [20.6, 60, 1690, 1.05, 0, 'redondo fones', 'calmo'], [22.5, 60, 2600, 1, 0, '', 'calmo'],
+  [27.5, 690, 1690, 1, 0, 'capa pixel', 'festa'], [30.5, 50, 1720, 0.85, 0, 'redondo', 'calmo'], [32.6, 230, 1660, 0.85, -90, 'fones', 'calmo'], [34.5, 340, 1700, 1.15, 0, 'coroa pixel capa', 'aceno'],
+];
+const bracos = { calmo: (t) => [4 * Math.sin(t * 5), -4 * Math.sin(t * 5)], susto: (t) => [118 + 16 * Math.sin(t * 26), -118 + 16 * Math.sin(t * 26 + 1)], aceno: (t) => [0, -105 + 24 * Math.sin(t * 14)], aponta: (t) => [105 + 5 * Math.sin(t * 7), 0], orgulho: () => [-52, 52], dunno: () => [62, -62], festa: (t) => [110 + 14 * Math.sin(t * 12), -110 - 14 * Math.sin(t * 12)] };
+falas.forEach(([, , txt, tom], i) => $('#baloes').append(E(`<div class="bal ${tom}" id="f${i}b">${txt}</div>`)));
+const bal = falas.map((f, i) => $(`#f${i}b`));
+paint((t) => {
+  const k = poses.findLastIndex((p) => t >= p[0]), [t0, X, Y, sc, giro, veste, br] = poses[Math.max(0, k)];
+  const chega = k === 0 ? 1 : seg(t, t0, t0 + 0.45), pulo = Math.sin(chega * Math.PI) * 70, amassa = 0.16 * Math.exp(-(t - t0 - 0.45) * 9) * Math.sin(Math.max(0, t - t0 - 0.45) * 26) * (chega >= 1 ? 1 : 0);
+  const ant = poses[Math.max(0, k - 1)], e = ease.out(chega), x = ant[1] + (X - ant[1]) * e, y = ant[2] + (Y - ant[2]) * e, g = ant[4] + (giro - ant[4]) * e;
+  const batida = Math.abs(Math.sin(t * Math.PI * 2)), dança = giro ? 0 : 1, treme = br === 'susto' ? Math.sin(t * 40) * 8 : 0;
+  gsap.set('#boneco', { x: x + treme, y: y - 450 - (k ? pulo : 0), scale: sc, rotation: g + dança * 3.5 * Math.sin(t * Math.PI), transformOrigin: '50% 95%' });
+  $('#tudo').setAttribute('transform', `translate(60 142) scale(${1 + amassa + 0.03 * (1 - batida)} ${1 - amassa - 0.045 * (1 - batida)}) translate(-60 -142)`);
+  const [a, b] = bracos[br](t); $('#b0').setAttribute('transform', `rotate(${a} 23 92)`); $('#b1').setAttribute('transform', `rotate(${b} 97 92)`);
+  $$('.r').forEach((n) => (n.style.display = veste.split(' ').includes(n.id.slice(2)) ? '' : 'none'));
+  const pisca = t % 2.3 > 2.18 || (giro && t > 33.7) ? 0.1 : br === 'susto' ? 1.25 : 1, olha = br === 'aponta' ? -3 : 2 * Math.sin(t * 1.7);
+  $('#olhos').setAttribute('transform', `translate(${olha} ${70 - 70 * pisca - (br === 'aponta' ? 3 : 0)}) scale(1 ${pisca})`);
+  const f = falas.findIndex(([p, q]) => t >= p && t < q), fala = f >= 0 && t - falas[f][0] < Math.min(1.2, falas[f][2].length / 3 * 0.095), abre = fala ? Math.abs(Math.sin(t * 33)) : 0;
+  $('#boca').setAttribute('ry', fala ? 2 + 5 * abre : br === 'susto' ? 6 : 0); $('#boca').style.display = fala || br === 'susto' ? '' : 'none'; $('#riso').style.display = fala || br === 'susto' ? 'none' : '';
+  bal.forEach((n, i) => {
+    const [p, q] = falas[i], on = t >= p && t < q; n.style.visibility = on ? 'visible' : 'hidden'; if (!on) return;
+    const direita = p < 3 || (p >= 27.5 && p < 30.5), loja = p >= 22.5 && p < 27.5, fim = p >= 34.5, cartas = p >= 30.5 && p < 34.5;
+    n.style.maxWidth = direita ? '760px' : cartas ? '620px' : '900px'; const w = n.offsetWidth, h = n.offsetHeight;
+    const bx = loja ? (1080 - w) / 2 : direita ? 1030 - w : fim ? (1080 - w) / 2 : cartas ? 420 : 60, base = loja ? 340 : fim ? 1165 : cartas ? 1570 : 1200;
+    n.style.setProperty('--tx', (loja || fim ? w / 2 - 28 : direita ? w - 190 : cartas ? 44 : 150) + 'px');
+    const s = p === 0 ? 1 : gsap.parseEase('back.out(2.2)')(seg(t, p, p + 0.3)), sai = 1 - ease.in(seg(t, q - 0.1, q)) * (q < 39 ? 1 : 0);
+    gsap.set(n, { left: bx, top: base - h, scale: s * sai, rotation: (i % 2 ? 1.5 : -1.5), transformOrigin: (direita ? '85%' : loja || fim ? '50%' : '18%') + ' 110%' });
+  });
+});
+scene('#s2', 3, 7); up('#vitu', 3.05, { stagger: 0.05 }); ['#k0', '#k1', '#k2'].forEach((q, i) => tl.fromTo(q, { y: -1100, rotate: 14 }, { y: 0, rotate: [-3, 2, -1][i], duration: 0.7, ease: 'bounce.out' }, 3.3 + i * 0.25));
+for (let i = 0; i < 5; i++) { const t = 7 + i * 1.5; scene('#p' + i, t, t + 1.5); up('#n' + i, t, { duration: 0.45, stagger: 0.012 }); tl.fromTo('#tela' + i, { x: i % 2 ? -1100 : 1100, rotate: i % 2 ? -9 : 9 }, { x: 0, rotate: i % 2 ? 1.5 : -1.5, duration: 0.5 }, t); }
+wipe(3, '#2f4bff'); wipe(14.5, '#35d08f'); scene('#s4', 14.5, 18.5); paint((t) => ($('#n153').textContent = Math.round(153 * ease.out(seg(t, 14.6, 16.05))))); up('#t153', 15.2, { stagger: 0.015 });
+wipe(18.5, '#b8f04a', { dir: -1 }); scene('#s5', 18.5, 22.5); up('#e1', 18.8); up('#e2', 19.1); up('#e3', 19.7, { stagger: 0.02 });
+wipe(22.5, '#2f4bff'); tl.set('#root', { backgroundColor: '#8c9cff' }, 22.5); tl.fromTo('#w-loja', { y: 1500, rotate: 8 }, { y: 0, rotate: 0, duration: 0.8 }, 22.4);
+wipe(27.5, '#0b0b0b', { dir: -1 }); tl.set('#root', { backgroundColor: '#0e0e0e' }, 27.5); wipe(30.5, '#ededeb'); tl.set('#root', { backgroundColor: '#e9e9e7' }, 30.5);
+wipe(34.5, '#2f4bff', { dir: -1 }); scene('#s9', 34.5); up('#f1', 34.8, { stagger: 0.04 }); up('#f2', 35.1, { stagger: 0.03 }); tl.fromTo('#f3', { scale: 0 }, { scale: 1, rotate: -2, duration: 0.6, ease: 'back.out(2)' }, 35.6);
+// as molduras só existem enquanto o vídeo delas toca
+$$('.v').forEach((n) => { const v = n.querySelector('video'), a = +v.dataset.start, b = a + +v.dataset.duration; gsap.set(n, { opacity: a ? 0 : 1 }); if (a) tl.set(n, { opacity: 1 }, a); tl.set(n, { opacity: 0 }, b); });
+finish(39);
+</script>

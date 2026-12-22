@@ -1,0 +1,8 @@
+// O anel de verdade, com a luz passando e folhas de prata caindo.
+const ring = document.querySelector('#anel'), leaf = document.querySelector('#folha');
+run((t) => { x.fillStyle = '#232a33'; x.fillRect(0, 0, 1600, 1000); if (!ring.naturalWidth || !leaf.naturalWidth) return; const p = t / T, w = Math.sin(p * TAU), v = Math.cos(p * TAU);
+  at(800 + w * 16, 530 + v * 8, w * 0.022, 1.5 + v * 0.05, () => x.drawImage(ring, -550, -500));
+  x.globalCompositeOperation = 'soft-light'; const gx = -700 + p * 3000; const g = x.createLinearGradient(gx - 260, 0, gx + 260, 240); g.addColorStop(0, '#fff0'); g.addColorStop(0.5, '#ffff'); g.addColorStop(1, '#fff0'); x.fillStyle = g; x.fillRect(0, 0, 1600, 1000); x.globalCompositeOperation = 'source-over';
+  [[250, 0, 0.2, 1], [1290, 0.35, 0.26, -1], [640, 0.62, 0.13, 1], [1480, 0.8, 0.16, 1], [60, 0.5, 0.15, -1], [1010, 0.15, 0.11, -1]].forEach(([a, o, s, d], i) => { const q = mod(p + o, 1); at(a + Math.sin(q * TAU + i) * 70, -180 + q * 1360, d * q * TAU + i, s, () => { x.scale(Math.cos(q * TAU * 2 + i) * 0.5 + 0.6, 1); x.drawImage(leaf, -leaf.naturalWidth / 2, -leaf.naturalHeight / 2); }); });
+  const star = (a, b, o, s) => { const k = Math.max(0, Math.sin(mod(p + o, 1) * Math.PI) ** 14); at(a + w * 16, b + v * 8, 0.3, k * s, () => { x.fillStyle = '#fff'; x.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 ? 6 : 62, an = i * TAU / 8; x.lineTo(Math.cos(an) * r, Math.sin(an) * r); } x.fill(); }); }; star(850, 200, 0.1, 1.3); star(1060, 400, 0.5, 0.9); star(540, 145, 0.75, 0.8); });
+addEventListener('load', () => window.__timelines.main.eventCallback('onUpdate')());

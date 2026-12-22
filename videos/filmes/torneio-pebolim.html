@@ -1,0 +1,51 @@
+<style>
+:root { --c: #35d08f; }
+#world { position: absolute; inset: 0; perspective: 1900px; }
+#field { position: absolute; left: -240px; top: 40px; width: 2400px; height: 1000px; background: repeating-linear-gradient(90deg, #35d08f 0 150px, #2fc284 150px 300px); border: 14px solid #ededeb; transform-style: preserve-3d; }
+#field::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 10px; margin-left: -5px; background: #ededeb; }
+#field::after { content: ''; position: absolute; left: 50%; top: 50%; width: 300px; height: 300px; margin: -150px; border: 10px solid #ededeb; border-radius: 50%; }
+.rod { position: absolute; top: -130px; height: 1260px; width: 18px; margin-left: -9px; background: linear-gradient(90deg, #777, #f4f4f2 45%, #666); z-index: 3; }
+.man { position: absolute; left: -27px; width: 72px; height: 92px; border-radius: 20px; }
+.man::after { content: ''; position: absolute; left: 14px; top: 24px; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.35); }
+#ball { position: absolute; left: 0; top: 0; width: 52px; height: 52px; margin: -26px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 7px #0b0b0b; z-index: 2; }
+.digit { position: absolute; top: 130px; height: 760px; width: 700px; overflow: hidden; font: 800 860px/760px Inter; letter-spacing: -.06em; text-align: center; }
+.row { position: absolute; left: 800px; width: 1024px; height: 124px; border-radius: 22px; background: #14513a; color: #ededeb; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; font-size: 54px; }
+.team { position: absolute; width: 330px; height: 84px; border-radius: 16px; background: var(--k); color: var(--b); display: grid; place-items: center; font-size: 38px; }
+.pod { position: absolute; bottom: 0; width: 280px; background: var(--c); color: var(--k); font: 800 150px/1.2 Inter; text-align: center; border-radius: 22px 22px 0 0; }
+</style>
+<div class="s" id="g" style="background:#0c3b2a"><div id="world"><div id="field"><div id="ball"></div></div></div></div>
+<section class="s" id="s1"><div class="abs" id="sec" style="left:70px;top:56px;font:800 420px/1 Inter;letter-spacing:-.08em;font-variant-numeric:tabular-nums;text-shadow:0 10px 0 #0b0b0b">180</div><div class="abs mid" id="t1" style="left:96px;bottom:84px;background:#0b0b0b;padding:14px 30px 24px;border-radius:18px">segundos por partida.</div></section>
+<section class="s" id="s2"><div class="abs big" id="t2" style="left:90px;top:80px;background:#0b0b0b;padding:10px 40px 40px;border-radius:26px">Gol de goleiro</div></section>
+<section class="s c" id="s3"><div class="digit" style="left:60px"><div id="d1"><div>0</div><div>1</div><div>2</div></div></div><div class="digit" style="left:1160px">0</div><div class="abs" style="left:930px;top:420px;width:60px;height:60px;border-radius:50%;background:var(--k)"></div><div class="abs mid" id="t3" style="left:96px;bottom:60px">vale 2.</div></section>
+<section class="s" id="s4" style="background:#0c3b2a"><div class="abs mid" id="t4" style="left:96px;top:350px">A tabela</div><div class="abs mid" id="t5" style="left:96px;top:470px;color:var(--c)">se arruma</div><div class="abs mid" id="t5b" style="left:96px;top:590px;color:var(--c)">sozinha.</div></section>
+<section class="s c" id="s5"><div class="abs mid" id="t6" style="left:96px;top:90px">A chave também.</div><svg class="abs" width="1920" height="1080" fill="none" stroke="#0b0b0b" stroke-width="12" stroke-linejoin="round"><path class="br" pathLength="1" d="M426 392H620V522H800"/><path class="br" pathLength="1" d="M426 652H620V522H800"/><path class="br" pathLength="1" d="M1494 392H1300V522H1120"/><path class="br" pathLength="1" d="M1494 652H1300V522H1120"/><path class="br" pathLength="1" d="M960 600V760"/></svg></section>
+<section class="s" id="s6" style="background:#0c3b2a"><div class="abs big" id="t7" style="left:84px;top:110px;font-size:216px">Torneio</div><div class="abs big" id="t8" style="left:84px;top:310px;font-size:216px">Pebolim</div><div class="abs txt" id="u" style="left:96px;top:570px;color:var(--c)">torneio-pebolim.vercel.app</div>
+<div class="pod" style="left:960px;height:380px">2</div><div class="pod" style="left:1252px;height:600px;background:var(--b)">1</div><div class="pod" style="left:1544px;height:270px">3</div><div class="sign" style="right:auto"><span class="vitu">VITU</span></div></section>
+<script>
+const rods = [[90, [500], 0], [390, [280, 720], 0], [690, [190, 500, 810], 1], [1010, [140, 320, 500, 680, 860], 0], [1390, [140, 320, 500, 680, 860], 1], [1710, [190, 500, 810], 0], [2010, [280, 720], 1], [2310, [500], 1]];
+rods.forEach(([x, ys, side], i) => { const r = E(`<div class="rod" style="left:${x}px"></div>`); ys.forEach((y) => r.append(E(`<div class="man" style="top:${y + 84}px;background:${side ? '#ff6a13' : '#0b0b0b'}"></div>`))); $('#field').append(r); });
+const pts = [[0, 1200, 500], [0.5, 1390, 330], [1, 1010, 690], [1.5, 1710, 230], [2, 1010, 200], [2.5, 390, 640], [3, 90, 500], [4, 90, 500], [5.25, 2395, 500], [7, 2395, 500]];
+scene('#g', 0, 7);
+paint((t) => {
+  let i = 0; while (i < pts.length - 2 && t >= pts[i + 1][0]) i++;
+  const [a, x0, y0] = pts[i], [b, x1, y1] = pts[i + 1]; const k = i === 7 ? seg(t, a, b) : ease.out(seg(t, a, b)); const x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k; gsap.set('#ball', { x, y });
+  $$('.rod').forEach((r, n) => { const near = Math.exp(-(((x - rods[n][0]) / 260) ** 2)); gsap.set(r, { y: (y - 500) * 0.12 * (n % 2 ? 1 : -0.6) + (n === 0 ? (y - 500) * 0.4 : 0) }); gsap.set(r.children, { scaleX: 1 + near * 0.35 * Math.sin(t * 9 + n), x: (n === 0 && t > 3.6 && t < 4.4 ? Math.sin((t - 3.6) * 8) * 60 : near * Math.sin(t * 9 + n) * 26) }); });
+  const z = ease.inOut(seg(t, 2.8, 3.8)), f = seg(t, 4, 5.25), u = ease.out(seg(t, 0, 2)); const cx = x - 1200;
+  gsap.set('#field', { rotateX: 58 - 26 * u - 14 * z, rotateZ: -16 + 14 * u + 2 * z, scale: 0.74 + 0.12 * u + 0.5 * z - 0.12 * f, x: -cx * (0.16 + 0.9 * z), y: 40 });
+  $('#sec').textContent = Math.max(0, 180 - Math.floor(ease.in(seg(t, 0.6, 3)) * 66));
+});
+scene('#s1', 0, 3); tl.fromTo('#t1', { x: -1500 }, { x: 0, duration: 0.7 }, 0.2); up('#t1', 0.4, { stagger: 0.015 }); tl.fromTo('#sec', { y: -500 }, { y: 0, duration: 0.9 }, 0); tl.to('#s1', { y: -1100, duration: 0.5, ease: 'power3.in' }, 2.55);
+scene('#s2', 3, 5.5); up('#t2', 3.2); tl.fromTo('#t2', { x: -1900 }, { x: 0, duration: 0.6 }, 3);
+tl.to('#g', { x: -24, duration: 0.05, yoyo: true, repeat: 5, ease: 'none' }, 5.25);
+wipe(5.75, '#ededeb', { len: 0.4 }); scene('#s3', 5.75, 9); tl.fromTo('#d1', { y: 0 }, { y: -1520, duration: 0.9, ease: 'expo.inOut' }, 6.25); up('#t3', 7); tl.to('#s3', { scale: 1.06, duration: 2, ease: 'none' }, 7);
+wipe(9, '#0c3b2a', { dir: -1 }); scene('#s4', 9, 12.5); up('#t4', 9.2); up('#t5', 9.4); up('#t5b', 9.55);
+const names = ['Time A', 'Time B', 'Time C', 'Time D', 'Time E']; const p0 = [6, 4, 4, 3, 1], p1 = [6, 7, 4, 6, 1], o1 = [2, 0, 3, 1, 4];
+names.forEach((n, i) => { const r = E(`<div class="row" id="w${i}" style="top:180px"><span>${n}</span><span class="mono" style="font-size:54px"></span></div>`); $('#s4').append(r); tl.fromTo(r, { x: 1300, y: i * 146 }, { x: 0, duration: 0.8 }, 9.3 + i * 0.07); tl.to(r, { y: o1[i] * 146, duration: 0.8, ease: 'expo.inOut' }, 10.75); if (o1[i] === 0) tl.to(r, { backgroundColor: '#35d08f', color: '#0b0b0b', duration: 0.2 }, 11.4); });
+paint((t) => names.forEach((_, i) => { $(`#w${i} .mono`).textContent = (t < 10.5 ? p0[i] : p1[i]) + ' pts'; }));
+wipe(12.5, '#35d08f'); scene('#s5', 12.5, 16); up('#t6', 12.7);
+[['Time B', 96, 350], ['Time C', 96, 610], ['Time D', 1494, 350], ['Time A', 1494, 610]].forEach(([n, x, y], i) => { const e = E(`<div class="team" style="left:${x}px;top:${y}px">${n}</div>`); $('#s5').append(e); tl.fromTo(e, { scale: 0 }, { scale: 1, duration: 0.6, ease: 'back.out(1.5)' }, 12.8 + i * 0.1); });
+const fin = E('<div class="team" style="left:800px;top:445px;width:320px;height:155px;background:#ededeb;color:#0b0b0b;font-size:64px">Final</div>'), camp = E('<div class="team" style="left:730px;top:760px;width:460px;height:150px;font-size:76px">Time B</div>'); $('#s5').append(fin, camp);
+tl.set('.br', { attr: { 'stroke-dasharray': 1, 'stroke-dashoffset': 1 } }, 0); tl.to('.br:not(:last-child)', { attr: { 'stroke-dashoffset': 0 }, duration: 0.7, ease: 'power2.inOut' }, 13.4); tl.fromTo(fin, { scale: 0 }, { scale: 1, duration: 0.6, ease: 'back.out(1.5)' }, 14); tl.to('.br:last-child', { attr: { 'stroke-dashoffset': 0 }, duration: 0.3, ease: 'none' }, 14.5); tl.fromTo(camp, { scale: 0 }, { scale: 1, duration: 0.7, ease: 'back.out(2)' }, 14.75);
+wipe(16, '#0c3b2a', { dir: -1 }); scene('#s6', 16); up('#t7', 16.2); up('#t8', 16.4); up('#u', 17, { stagger: 0.012 }); tl.fromTo('.pod', { yPercent: 105 }, { yPercent: 0, duration: 0.9, stagger: { each: 0.25, from: 'end' } }, 16.5);
+finish(19.5);
+</script>
