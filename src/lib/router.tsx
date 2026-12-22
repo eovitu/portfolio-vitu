@@ -77,7 +77,8 @@ export function RouterProvider({ children }: { children: ReactNode }) {
       curtain.current = tl;
       tl.set(el, { display: 'block' })
         .set(el.querySelector('.wipe__label'), { opacity: 0 })
-        .set(panels, { yPercent: 0, clipPath: 'none' });
+        // a segunda cortina começa um pouco depois: até lá, ela espera fora da tela
+        .set(panels, { yPercent: from ? 0 : 100, clipPath: 'none' });
       if (from) {
         // o cartaz clicado cresce até tomar a tela
         tl.set(dark, { yPercent: 100 }).fromTo(
