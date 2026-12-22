@@ -3,7 +3,7 @@
 cd "$(dirname "$0")" || exit 1
 export DO_NOT_TRACK=1 HYPERFRAMES_NO_TELEMETRY=1
 FF="${HYPERFRAMES_FFMPEG_PATH:-ffmpeg}"; mkdir -p ../public/loops prontos/loops
-loops=("$@"); [ ${#loops[@]} -eq 0 ] && loops=(emprega-co ecommerce-api doces-da-pati torneio-pebolim wordbomb-helper viudes-pratas atlas)
+loops=("$@"); [ ${#loops[@]} -eq 0 ] && loops=(emprega-co ecommerce-api doces-da-pati torneio-pebolim wordbomb-helper viudes-pratas atlas vela-atendimento)
 node loops.mjs "${loops[@]}" || exit 1
 for n in "${loops[@]}"; do
   ${HYPERFRAMES:-npx --yes hyperframes@0.10.59} render "build/loop-$n" -o "prontos/loops/$n.mp4" --fps 30 --quality high --workers 3 || exit 1
