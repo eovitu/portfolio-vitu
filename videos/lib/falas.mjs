@@ -1,0 +1,22 @@
+// Falas do vídeo do LinkedIn: entrada, saída, texto e tom (p = preparação, a = arremate).
+export const falas = [
+  [0, 1.6, 'Portfólio ou fliperama?!', 'p'],
+  [1.65, 2.95, 'Eu só vim trabalhar, socorro!', 'a'],
+  [3.3, 5.05, 'Esse é o Vitu, dev back-end.', 'p'],
+  [5.15, 6.9, 'Eu sou a parte bonita da equipe.', 'a'],
+  [7.15, 9.4, 'Cada projeto tem página e vídeo.', 'p'],
+  [9.55, 11.8, 'Eu fiz pose pra todos.', 'a'],
+  [12, 14.4, 'Meu cachê? Ainda em desenvolvimento.', 'a'],
+  [14.75, 16.5, '153 testes só pras regras do pebolim.', 'p'],
+  [16.65, 18.4, 'Eu testaria jogando.', 'a'],
+  [18.75, 20.5, 'Essa API reserva o estoque.', 'p'],
+  [20.65, 22.4, 'Eu reservo o meu descanso.', 'a'],
+  [22.6, 24.9, 'Explorou o site, ganhou XP.', 'p'],
+  [25, 27.4, 'Enfim, benefícios!', 'a'],
+  [27.6, 28.9, 'E tem o poder Gravidade.', 'p'],
+  [29, 30.4, 'Uso contra reunião longa.', 'a'],
+  [30.75, 32.5, 'É assim que ele trabalha.', 'p'],
+  [32.65, 34.4, 'Eu supervisiono deitado.', 'a'],
+  [35.1, 36.8, 'Visita lá.', 'p'],
+  [36.9, 39, 'Eu preciso do XP.', 'a'],
+];

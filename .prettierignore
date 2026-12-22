@@ -1,6 +1,5 @@
 dist
 node_modules
+videos
+cv
 package-lock.json
-docs/reference
-
-.superpowers/

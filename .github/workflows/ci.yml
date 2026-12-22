@@ -5,6 +5,9 @@ on:
     branches: [main, develop]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   verify:
     name: Typecheck, lint and build
@@ -21,11 +24,8 @@ jobs:
           node-version: 22
           cache: npm
 
-      # The dependency tree has a few packages whose peer ranges have not
-      # caught up with ESLint 9; the resolution is deliberate, so CI installs
-      # with the same flag used locally rather than failing on it.
       - name: Install dependencies
-        run: npm ci --legacy-peer-deps
+        run: npm ci
 
       - name: Typecheck
         run: npm run typecheck

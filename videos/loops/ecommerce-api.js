@@ -1,0 +1,7 @@
+// Pedidos em fila: a caixa entra vazada, o portal confere e ela sai cheia.
+const C = '#B8F04A', S = 96, GAP = 300, ISO = (a, b, c) => [(a - b) * 0.866, (a + b) * 0.5 - c];
+const cube = (a, b, h, full, lift) => { const p = (u, v, w) => ISO(a + u * S, b + v * S, w + lift), H = h * S; const top = [p(-1, -1, H), p(1, -1, H), p(1, 1, H), p(-1, 1, H)], left = [p(-1, 1, H), p(1, 1, H), p(1, 1, 0), p(-1, 1, 0)], right = [p(1, 1, H), p(1, -1, H), p(1, -1, 0), p(1, 1, 0)];
+  [[top, '#d9ff86'], [left, '#8fc42e'], [right, '#5f8a16']].forEach(([f, c]) => { poly(f, INK); x.globalAlpha = full; poly(f, c); x.globalAlpha = 1; poly(f, null, full > 0.6 ? INK : C, 3); }); if (full > 0) { x.globalAlpha = full; poly([p(-0.22, -1, H), p(0.22, -1, H), p(0.22, 1, H), p(-0.22, 1, H)], INK); poly([p(-0.22, 1, H), p(0.22, 1, H), p(0.22, 1, H * 0.62), p(-0.22, 1, H * 0.62)], INK); x.globalAlpha = 1; } };
+run((t) => { glow(C, '40'); x.translate(800, 400); for (let r = -3; r <= 3; r++) { const b = r * 340; const e = (u, v) => ISO(u, b + v, 0); poly([e(-1800, -130), e(1800, -130), e(1800, 130), e(-1800, 130)], '#15170f', '#b8f04a44', 2);
+  for (let i = -26; i < 26; i++) { const u = i * 75 + ((t / T) * GAP) % 75; x.beginPath(); x.moveTo(...e(u, -130)); x.lineTo(...e(u, 130)); x.strokeStyle = '#b8f04a22'; x.lineWidth = 2; x.stroke(); }
+  for (let i = -6; i <= 6; i++) { const u = i * GAP + (mod(r, 2) ? GAP / 2 : 0) + (t / T) * GAP, s = clamp((u + 90) / 150), pop = Math.sin(Math.PI * clamp((u + 90) / 230)) * 46; cube(u, b, 1.15, smooth(s), pop); } } });

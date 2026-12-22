@@ -1,22 +1,86 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/work/emprega-co",
+      "destination": "/trabalhos/emprega-co",
+      "permanent": true
+    },
+    {
+      "source": "/work/torneio-pebolim",
+      "destination": "/trabalhos/torneio-pebolim",
+      "permanent": true
+    },
+    {
+      "source": "/work/doces-da-pati",
+      "destination": "/trabalhos/doces-da-pati",
+      "permanent": true
+    },
+    {
+      "source": "/work/:slug*",
+      "destination": "/trabalhos",
+      "permanent": true
+    },
+    {
+      "source": "/work",
+      "destination": "/trabalhos",
+      "permanent": true
+    },
+    {
+      "source": "/cv/victor-hugo-backend.docx",
+      "destination": "/cv/victor-hugo-backend.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/og.png",
+      "destination": "/og/home.jpg",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self'; connect-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
       ]
     },
     {
       "source": "/assets/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
       ]
     },
     {
-      "source": "/media/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
+      "source": "/(fonts|loops|videos|og|models)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
     }
   ]
 }

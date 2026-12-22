@@ -1,146 +1,84 @@
-import styled, { ThemeProvider } from 'styled-components';
-import { lazy, Suspense, useCallback, type ComponentType } from 'react';
-import type { Locale, Project } from './lib/content';
-import type { Route } from './lib/routes';
+import { useCallback, useEffect, useState } from 'react';
 import { Analytics } from '@vercel/analytics/react';
-import { LayoutGroup } from 'motion/react';
-import { ConversationProvider } from './components/conversation/ConversationProvider';
-import { SingularityStage } from './components/layout/SingularityStage';
-import { Header } from './components/navigation/Header';
-import { MotionDirector } from './components/motion/MotionDirector';
-import { SmoothScrollProvider } from './components/providers/SmoothScrollProvider';
-import { LanguageProvider, useLanguage } from './components/providers/LanguageProvider';
-import {
-  RouteTransitionProvider,
-  useRouteTransition,
-} from './components/routing/RouteTransitionProvider';
-import { GlobalStyle } from './styles/GlobalStyle';
-import { theme } from './styles/theme';
+import { RouterProvider } from './lib/router';
+import { useRouter } from './lib/useRouter';
+import { placeScroll, ScrollTrigger, startSmoothScroll } from './lib/motion';
+import { findProject } from './data/projects';
+import { pageMeta, SITE } from './data/pages';
+import { Loader } from './components/Loader';
+import { Cursor } from './components/Cursor';
+import { Nav } from './components/Nav';
+import { Footer } from './components/Footer';
+import { ScrollPill } from './components/ScrollPill';
+import { Home } from './pages/Home';
+import { Work } from './pages/Work';
+import { Project } from './pages/Project';
+import { About } from './pages/About';
+import { Contact } from './pages/Contact';
+import { NotFound } from './pages/NotFound';
 
-const HomePage = lazy(() =>
-  import('./components/home/HomePage').then(({ HomePage }) => ({ default: HomePage })),
-);
-const CaseStudy = lazy(() =>
-  import('./components/cases/CaseStudy').then(({ CaseStudy }) => ({ default: CaseStudy })),
-);
-const NotFound = lazy(() =>
-  import('./components/routing/NotFound').then(({ NotFound }) => ({ default: NotFound })),
-);
+function Routes({ ready }: { ready: boolean }) {
+  const { path } = useRouter();
 
-const SkipLink = styled.a`
-  position: fixed;
-  left: 12px;
-  top: -70px;
-  z-index: 120;
-  padding: 12px 16px;
-  color: ${({ theme }) => theme.colors.bg};
-  background: ${({ theme }) => theme.colors.text};
-  font: 400 11px/1 ${({ theme }) => theme.fonts.mono};
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  useEffect(() => {
+    placeScroll(0);
+    const meta = pageMeta(path);
+    document.title = meta.title;
+    // mantém descrição e canonical certos também na navegação dentro do site
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute('content', meta.description);
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', SITE + path);
+    const id = window.setTimeout(() => ScrollTrigger.refresh(), 100);
+    return () => window.clearTimeout(id);
+  }, [path]);
 
-  &:focus {
-    top: 12px;
-  }
-`;
+  useEffect(() => {
+    const place = (e: Event) => placeScroll((e as CustomEvent<number>).detail);
+    window.addEventListener('route:place', place);
+    return () => window.removeEventListener('route:place', place);
+  }, []);
 
-const RouteFallback = styled.main`
-  min-height: 100svh;
-`;
-
-export interface RouteComponents {
-  HomePage?: ComponentType;
-  CaseStudy?: ComponentType<{ project: Project }>;
-  NotFound?: ComponentType<{ path: string }>;
-}
-
-function Site({ components }: { components?: RouteComponents }) {
-  const Home = components?.HomePage ?? HomePage;
-  const Case = components?.CaseStudy ?? CaseStudy;
-  const Missing = components?.NotFound ?? NotFound;
-  const { route, notifyRouteMounted } = useRouteTransition();
-  const { content } = useLanguage();
-  const onSceneMount = useCallback(
-    (node: HTMLDivElement | null) => {
-      if (node) notifyRouteMounted();
-    },
-    [notifyRouteMounted],
-  );
-  const project =
-    route.kind === 'case'
-      ? content.projects.find((item) => item.slug === route.slug)
-      : undefined;
-  const sceneKey =
-    route.kind === 'case'
-      ? `case:${route.slug}`
-      : route.kind === 'notFound'
-        ? `missing:${route.path}`
-        : 'home';
-
-  const scene = (
-    <div
-      key={sceneKey}
-      ref={onSceneMount}
-      style={{ position: 'relative', zIndex: 1 }}
-      role={route.kind === 'home' ? 'main' : undefined}
-      data-route-scene
-    >
-      {route.kind === 'notFound' ? (
-        <Missing path={route.path} />
-      ) : project ? (
-        <Case project={project} />
-      ) : (
-        <Home />
-      )}
-    </div>
-  );
-  const prepared =
-    route.kind === 'home'
-      ? components?.HomePage
-      : route.kind === 'case'
-        ? components?.CaseStudy
-        : components?.NotFound;
+  let page;
+  if (path === '/') page = <Home ready={ready} />;
+  else if (path === '/trabalhos') page = <Work />;
+  else if (path.startsWith('/trabalhos/')) {
+    const p = findProject(path.split('/')[2]);
+    page = p ? <Project key={p.slug} project={p} /> : <NotFound />;
+  } else if (path === '/sobre') page = <About />;
+  else if (path === '/contato') page = <Contact />;
+  else page = <NotFound />;
 
   return (
-    <>
-      <SkipLink href={route.kind === 'home' ? '#work' : '#case-content'}>
-        {content.ui.skipToContent}
-      </SkipLink>
-      <SingularityStage />
-      <Header />
-      <LayoutGroup id="singularity-route-layout">
-        {prepared ? (
-          scene
-        ) : (
-          <Suspense fallback={<RouteFallback aria-label={content.ui.caseStudy.loading} />}>
-            {scene}
-          </Suspense>
-        )}
-      </LayoutGroup>
-    </>
+    <main id="conteudo" key={path} tabIndex={-1}>
+      {page}
+    </main>
   );
 }
 
-export default function App({
-  initialRoute,
-  initialLocale,
-  components,
-}: { initialRoute?: Route; initialLocale?: Locale; components?: RouteComponents } = {}) {
+export function App() {
+  const [ready, setReady] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const done = useCallback(() => setReady(true), []);
+  const gone = useCallback(() => setLoading(false), []);
+
+  useEffect(() => {
+    startSmoothScroll();
+  }, []);
+
   return (
-    <ThemeProvider theme={theme}>
-      <GlobalStyle />
-      <LanguageProvider initialLocale={initialLocale}>
-        <SmoothScrollProvider>
-          <RouteTransitionProvider initialRoute={initialRoute}>
-            <MotionDirector>
-              <ConversationProvider>
-                <Site components={components} />
-              </ConversationProvider>
-            </MotionDirector>
-          </RouteTransitionProvider>
-        </SmoothScrollProvider>
-      </LanguageProvider>
+    <RouterProvider>
+      <a className="skip" href="#conteudo">
+        Pular para o conteúdo
+      </a>
+      {loading && <Loader onDone={done} onGone={gone} />}
+      <Cursor />
+      <Nav />
+      <Routes ready={ready} />
+      <Footer />
+      <ScrollPill />
+      <div className="grain" aria-hidden="true" />
       <Analytics />
-    </ThemeProvider>
+    </RouterProvider>
   );
 }
