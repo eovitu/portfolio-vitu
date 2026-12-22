@@ -19,7 +19,7 @@ export default defineConfig({
           ) {
             return 'react';
           }
-          if (id.includes('/node_modules/three/') || id.includes('/@react-three/fiber/')) {
+          if (id.includes('/node_modules/three/')) {
             return 'three';
           }
           if (id.includes('/node_modules/gsap/')) return 'gsap';
