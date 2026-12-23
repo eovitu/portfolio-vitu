@@ -44,3 +44,19 @@ const vela = { dur: 20.5, toca(I) {
   I.hit(17, 0.8); I.pad(17, [47, 59, 62, 66], 3.5, 0.06); [71, 74, 78, 83].forEach((n, i) => I.bell(17.5 + i * 0.25, n, 0.1, (i - 1.5) * 0.3)); } };
 filmes['vela-atendimento'] = vela;
 filmes['vela-atendimento-en'] = vela;
+
+// tátil: batida seca de estúdio, em fá menor. Dentro da API ela respira; quando o Kafka cai, a percussão some e o baixo segura.
+filmes.tatil = { dur: 38, toca(I) {
+  const raiz = [29, 29, 32, 27], bate = (a, b, f = 1) => { seq(a, b, 0.5, (t) => I.kick(t, 0.85 * f)); seq(a, b, 1, (t) => t + 0.5 < b && I.clap(t + 0.5, 0.36 * f)); seq(a, b, 0.25, (t, i) => I.hat(t + 0.125, (i % 2 ? 0.07 : 0.13) * f)); };
+  bate(1.5, 11.4); bate(12, 27.4, 0.75); bate(27.5, 30.9); bate(33, 34.9);
+  seq(1.5, 34.9, 0.25, (t, i) => i % 8 !== 1 && i % 8 !== 4 && I.bass(t, raiz[Math.floor((t - 1.5) / 2) % 4] + (i % 8 === 7 ? 12 : 0), 0.2, 0.32));
+  const m = [65, 68, 72, 75, 72, 68, 70, 77]; seq(6.5, 30.9, 0.25, (t, i) => i % 3 !== 1 && I.pluck(t, m[(i * 3) % 8], 0.085, Math.sin(i * 1.3) * 0.6, 10)); seq(33.25, 34.9, 0.125, (t, i) => I.pluck(t, m[i % 8] + 12, 0.07, Math.sin(i) * 0.6, 12));
+  I.hit(0.05, 0.9); I.pad(0, [53, 60, 65, 68], 1.8, 0.06); [0.25, 0.4, 0.55, 0.7, 0.85].forEach((t, i) => I.ball(t, 0.14 + i * 0.015)); I.whoosh(2.6, 0.24, 1.2);
+  [4, 6, 7.6, 9.5].forEach((t) => { I.click(t, 0.34, 1500); I.click(t + 0.08, 0.2, 2100); });
+  for (let i = 0; i < 7; i++) { const t = 4.5 + i * 0.12; I.stamp(t, 0.26); I.click(t, 0.34, 1150 + ((i * 370) % 500)); I.click(t + 0.05, 0.16, 2300); }
+  I.ok(5.45, 0.15); [4.1, 6.1, 8.2, 9.9, 11.8, 27.5, 35].forEach((t) => I.whoosh(t, 0.28, 0.6)); I.stamp(6.4, 0.5); I.ok(7.68, 0.14); [8.9, 9.8].forEach((t) => I.tick(t, 0.24)); I.ok(10.05, 0.22); I.stamp(10.2, 0.6);
+  // cada peça da API acende com uma nota
+  [14, 15.2, 16.5, 18, 21.1, 22.8, 24.8, 25.9].forEach((t, i) => { I.bell(t, [65, 68, 72, 75, 77, 80, 84, 87][i], 0.12, (i % 3 - 1) * 0.3); I.click(t, 0.18, 1300); }); I.stamp(19, 0.6); I.ok(19.05, 0.2);
+  seq(27.75, 29, 0.045, (t, i) => I.click(t, 0.07, 900 + i * 45)); I.hit(29.08, 0.9); I.ok(29.2, 0.22);
+  I.hit(31, 0.7); I.riser(32.1, 0.9, 0.2); I.pad(31, [41, 48, 53, 56], 2.2, 0.05); seq(31.4, 32.9, 0.15, (t, i) => I.ball(t, 0.1 + (i % 3) * 0.02)); I.hit(33, 0.8); seq(33.4, 34.6, 0.1, (t, i) => I.click(t, 0.1, 1000 + i * 90));
+  I.hit(35, 0.8); I.pad(35, [53, 60, 65, 68], 3, 0.06); [77, 80, 84, 89].forEach((n, i) => I.bell(35.25 + i * 0.25, n, 0.1, (i - 1.5) * 0.3)); } };

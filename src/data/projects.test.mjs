@@ -27,8 +27,10 @@ test('slugs are unique and url-safe', () => {
 test('every project has metrics, approach and flow', () => {
   for (const p of projects) {
     assert.ok(p.metrics.length >= 3, p.slug);
-    assert.ok(p.approach.length >= 1, p.slug);
-    assert.ok(p.flow.length >= 3, p.slug);
+    // ou a página conta em texto, ou o vídeo conta e o texto dele vai junto
+    if (p.filmText) assert.ok(p.filmText.length >= 1, p.slug);
+    else assert.ok(p.challenge && p.flowTitle && p.approach.length >= 1, p.slug);
+    if (!p.filmText) assert.ok(p.flow.length >= 3, p.slug);
   }
   assert.ok(featured.length >= 3);
 });

@@ -22,6 +22,7 @@ export function ProjectStage({ projects }: { projects: Project[] }) {
     if (prefersReduced()) return;
     const el = root.current!;
     const cv = canvas.current!;
+    const panels = [...el.querySelectorAll<HTMLElement>('.stage__panel')];
     const texts = [...el.querySelectorAll<HTMLElement>('.stage__text')];
     const fills = [...el.querySelectorAll<HTMLElement>('.stage__fill')];
     let drawn = '';
@@ -33,6 +34,9 @@ export function ProjectStage({ projects }: { projects: Project[] }) {
       const t = projects.length > 1 ? (at - seam) / BLEND + 0.5 : 0;
       const current = projects.length > 1 ? (t < 0.5 ? seam - 1 : seam) : 0;
       setActive(current);
+      // troca já, junto com a retícula: o React pode levar uns quadros no celular,
+      // e o projeto antigo reaparecia quando ela abria
+      panels.forEach((p, i) => p.classList.toggle('is-on', i === current));
 
       // o texto some antes da retícula cobrir e volta depois que ela abre
       const inBlend = t > 0 && t < 1;
