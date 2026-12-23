@@ -779,6 +779,22 @@ button:hover > * > .roll .roll__track {
   gap: 24px;
   padding-bottom: 30px;
 }
+.project__text {
+  max-width: 62ch;
+}
+.project__text summary {
+  width: fit-content;
+  padding-block: 12px;
+  cursor: pointer;
+}
+.project__text p {
+  margin-top: 12px;
+  color: var(--muted);
+}
+/* sem o texto do desafio, a ficha não precisa ocupar a tela inteira */
+.project__brief:not(:has(.project__lead)) {
+  min-height: 0;
+}
 .project__facts dt {
   color: var(--muted);
   font-size: 14px;

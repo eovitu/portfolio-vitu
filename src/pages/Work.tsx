@@ -20,8 +20,9 @@ export function Work() {
           <SplitTitle text="Trabalhos" />
         </h1>
         <p className="page-hero__lead" data-reveal="up">
-          {projects.length} projetos: um app para a Emprega.co, uma API de pedidos, um chat
-          com IA, sites para clientes e ferramentas que eu mesmo uso.
+          {projects.length} projetos: um app para a Emprega.co, uma API de pedidos, uma loja
+          em microsserviços, um chat com IA, sites para clientes e ferramentas que eu mesmo
+          uso.
         </p>
         <div
           className="chips"

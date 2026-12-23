@@ -34,12 +34,14 @@ export interface Project {
   /** Cor do projeto. O texto por cima é sempre preto, então ela precisa ser clara. */
   color: string;
   tagline: string;
-  challenge: string;
-  approach: string[];
+  challenge?: string;
+  approach?: string[];
   /** Trabalho do time inteiro: a página fala "o que o time fez". */
   team?: boolean;
-  flowTitle: string;
-  flow: FlowStep[];
+  flowTitle?: string;
+  flow?: FlowStep[];
+  /** O vídeo em texto. Com ele, a página abre no vídeo e dispensa desafio, caminho e abordagem. */
+  filmText?: string[];
   metrics: Metric[];
   /** Aparece na home. */
   featured?: boolean;
@@ -219,6 +221,53 @@ export const projects: Project[] = [
     status:
       'É uma demonstração que roda no meu computador. Ajustei a instrução do modelo com parte dos erros do teste, então frases novas podem ter resultado um pouco pior.',
     repo: 'https://github.com/eovitu/vela-atendimento',
+  },
+  {
+    slug: 'tatil',
+    name: 'tátil',
+    client: 'Projeto pessoal',
+    category: 'API',
+    year: 2026,
+    role: 'Criador',
+    stack: [
+      'Java 21',
+      'Spring Boot',
+      'Kafka',
+      'Debezium',
+      'PostgreSQL',
+      'Redis',
+      'Elasticsearch',
+      'React',
+      'Docker',
+    ],
+    color: '#A9C3AE',
+    tagline: 'Uma loja em microsserviços que continua vendendo quando o Kafka cai.',
+    filmText: [
+      'Na loja, uma busca por "tevlado" encontra três teclados. O Teclado Menta vai para o carrinho, fica reservado por 15 minutos e é pago com um Pix simulado.',
+      'O gateway encaminha a compra para o serviço de pedidos, que grava estoque, pedido e evento em uma única transação no PostgreSQL.',
+      'O Debezium lê o log do banco e publica no Kafka, que distribui os eventos para o catálogo e para a busca.',
+      'Na disputa pela última unidade, com 200 compras simultâneas, 1 foi aceita e 199 foram recusadas.',
+      'Com o Kafka parado por 40 segundos, 506 compras foram feitas sem falha. Tudo ficou em dia 17,3 segundos depois de religar.',
+    ],
+    metrics: [
+      { value: 781, suffix: '', label: 'testes automatizados, dos serviços à loja' },
+      {
+        value: 1,
+        suffix: ' de 200',
+        label: 'compras simultâneas aceitas na disputa pela última unidade',
+      },
+      {
+        value: 506,
+        suffix: '',
+        label: 'compras feitas, sem falha, no teste com o Kafka 40 segundos fora do ar',
+      },
+    ],
+    featured: true,
+    status:
+      'Projeto de estudo: a loja é fictícia, o pagamento é simulado e os testes rodaram no meu computador. A loja no ar é uma demonstração com dados de exemplo, sem os serviços em Java.',
+    live: 'https://tatil-loja.vercel.app',
+    liveLabel: 'Abrir a loja',
+    repo: 'https://github.com/eovitu/ecommerce-platform',
   },
   {
     slug: 'doces-da-pati',

@@ -28,8 +28,13 @@ export function Project({ project: p }: { project: P }) {
         <p className="project__tagline">{p.tagline}</p>
       </section>
 
-      <section className="scene project__brief" data-scene="Desafio">
-        <Words className="project__lead" text={p.challenge} />
+      {p.filmText && <Film project={p} />}
+
+      <section
+        className="scene project__brief"
+        data-scene={p.challenge ? 'Desafio' : 'Ficha'}
+      >
+        {p.challenge && <Words className="project__lead" text={p.challenge} />}
         <dl className="project__facts" data-reveal="up">
           <div>
             <dt>Cliente</dt>
@@ -48,28 +53,40 @@ export function Project({ project: p }: { project: P }) {
             <dd>{p.stack.join(', ')}</dd>
           </div>
         </dl>
+        {p.filmText && (
+          <details className="project__text">
+            <summary>O vídeo em texto</summary>
+            {p.filmText.map((t) => (
+              <p key={t}>{t}</p>
+            ))}
+          </details>
+        )}
       </section>
 
-      <Film project={p} />
+      {!p.filmText && <Film project={p} />}
 
       {p.demo && <Demo demo={p.demo} />}
 
-      <section className="scene scene--short project__flow" data-scene="Caminho">
-        <h2>{p.flowTitle}</h2>
-        <Flow steps={p.flow} />
-      </section>
+      {p.flow && (
+        <section className="scene scene--short project__flow" data-scene="Caminho">
+          <h2>{p.flowTitle}</h2>
+          <Flow steps={p.flow} />
+        </section>
+      )}
 
-      <section className="scene scene--short project__approach" data-scene="Abordagem">
-        <h2>{p.team ? 'O que o time fez' : 'O que eu fiz'}</h2>
-        <ol>
-          {p.approach.map((a, i) => (
-            <li key={i} data-reveal="up">
-              <span>{i + 1}</span>
-              <p>{a}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
+      {p.approach && (
+        <section className="scene scene--short project__approach" data-scene="Abordagem">
+          <h2>{p.team ? 'O que o time fez' : 'O que eu fiz'}</h2>
+          <ol>
+            {p.approach.map((a, i) => (
+              <li key={i} data-reveal="up">
+                <span>{i + 1}</span>
+                <p>{a}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
       <section className="scene scene--short project__results" data-scene="Resultado">
         <h2>Em números</h2>

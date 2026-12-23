@@ -45,7 +45,7 @@ p { margin-top: 22px; font-size: 34px; font-weight: 500; letter-spacing: -0.02em
 const project = (p) =>
   page(`<img class="arte" src="${data(`public/loops/${p.slug}.webp`, 'image/webp')}"><div class="sombra"></div>
 <span class="site">eovitu.com.br</span>
-<div class="texto"><h1 style="color:${p.color}">${p.name}</h1><p>${p.tagline}</p></div>${mascot}`);
+<div class="texto"><h1 style="color:${p.color}">${p.name.replace('-', '\u2011')}</h1><p>${p.tagline}</p></div>${mascot}`);
 
 /** Posição e giro dos cards da home, um por projeto. */
 const spots = [
@@ -57,6 +57,7 @@ const spots = [
   [856, 254, 5],
   [1022, 250, -8],
   [1004, 40, -4],
+  [262, 46, 5],
 ];
 const home = page(`<div class="vitu">
 ${projects.map((p, i) => `<div class="card" style="left:${spots[i][0]}px;top:${spots[i][1]}px;rotate:${spots[i][2]}deg;background:${p.color}">${p.name.replace('-', '\u2011')}</div>`).join('')}

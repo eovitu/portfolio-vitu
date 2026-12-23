@@ -48,9 +48,16 @@ const projectBody = (p) =>
   [
     `<h1>${esc(p.name)}</h1><p>${esc(p.tagline)}</p>`,
     `<p>${esc(p.client)}, ${p.year}. ${esc(p.role)}. Stack: ${esc(p.stack.join(', '))}.</p>`,
-    `<h2>Desafio</h2><p>${esc(p.challenge)}</p>`,
-    `<h2>${esc(p.flowTitle)}</h2>${ul(p.flow.map((f) => `${esc(f.name)}: ${esc(f.detail)}`))}`,
-    `<h2>${p.team ? 'O que o time fez' : 'O que eu fiz'}</h2>${ul(p.approach.map(esc))}`,
+    p.filmText
+      ? `<h2>O vídeo em texto</h2>${p.filmText.map((t) => `<p>${esc(t)}</p>`).join('')}`
+      : '',
+    p.challenge ? `<h2>Desafio</h2><p>${esc(p.challenge)}</p>` : '',
+    p.flow
+      ? `<h2>${esc(p.flowTitle)}</h2>${ul(p.flow.map((f) => `${esc(f.name)}: ${esc(f.detail)}`))}`
+      : '',
+    p.approach
+      ? `<h2>${p.team ? 'O que o time fez' : 'O que eu fiz'}</h2>${ul(p.approach.map(esc))}`
+      : '',
     `<h2>Em números</h2>${ul(p.metrics.map((m) => `${m.value}${esc(m.suffix)} ${esc(m.label)}`))}`,
     p.status ? `<p>${esc(p.status)}</p>` : '',
     p.live ? `<p>${link(p.live, p.liveLabel ?? 'Ver no ar')}</p>` : '',
